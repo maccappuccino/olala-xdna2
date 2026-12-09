@@ -1,0 +1,17 @@
+/.work/
+/.agents/
+/.codex/
+/.aws/
+/.env
+/.env.*
+/.venv/
+/build/
+/models/
+__pycache__/
+*.gguf
+*.safetensors
+*.onnx
+*.xclbin
+*.bin
+*.so
+*.o

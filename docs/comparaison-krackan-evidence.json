@@ -1,0 +1,567 @@
+{
+  "prompt_tokens": 512,
+  "generated_tokens": 32,
+  "cached_tokens": 0,
+  "run_order": [
+    "flm",
+    "qcpu",
+    "scpu",
+    "safe2",
+    "bcpu",
+    "iron",
+    "resident",
+    "medium",
+    "qcpu-q41"
+  ],
+  "profiles": {
+    "qcpu": {
+      "profile": "Qwen3 Q8_0 CPU",
+      "warmup": {
+        "prefill_tps": 229.5698525,
+        "decode_tps": 30.6613454,
+        "http_s": 3.2426616,
+        "soc_j": 100.4345837,
+        "mixed_tps": 167.7634221,
+        "token_per_j": 5.4164609,
+        "j_per_token": 0.1846224,
+        "soc_w": 30.972885,
+        "ttft_ms": 2231.484414,
+        "tpot_ms": 32.612712,
+        "start_tctl_c": 45.25,
+        "sensor_points_inside_request": 63
+      },
+      "requests": [
+        {
+          "prefill_tps": 233.154263,
+          "decode_tps": 30.392574,
+          "http_s": 3.2174513,
+          "soc_j": 99.7019797,
+          "mixed_tps": 169.0779276,
+          "token_per_j": 5.4562608,
+          "j_per_token": 0.1832757,
+          "soc_w": 30.9878752,
+          "ttft_ms": 2197.637025,
+          "tpot_ms": 32.8906086,
+          "start_tctl_c": 55.75,
+          "sensor_points_inside_request": 63
+        },
+        {
+          "prefill_tps": 232.714685,
+          "decode_tps": 30.516767,
+          "http_s": 3.2172837,
+          "soc_j": 96.5225961,
+          "mixed_tps": 169.0867345,
+          "token_per_j": 5.635986,
+          "j_per_token": 0.1774312,
+          "soc_w": 30.0012695,
+          "ttft_ms": 2201.30816,
+          "tpot_ms": 32.7674183,
+          "start_tctl_c": 56.125,
+          "sensor_points_inside_request": 63
+        },
+        {
+          "prefill_tps": 227.4664898,
+          "decode_tps": 30.6157721,
+          "http_s": 3.2646188,
+          "soc_j": 97.1724891,
+          "mixed_tps": 166.6350754,
+          "token_per_j": 5.5982923,
+          "j_per_token": 0.1786259,
+          "soc_w": 29.7653402,
+          "ttft_ms": 2252.23384,
+          "tpot_ms": 32.6521938,
+          "start_tctl_c": 56.5,
+          "sensor_points_inside_request": 64
+        }
+      ]
+    },
+    "flm": {
+      "profile": "Qwen3 Q4_1 FastFlowLM NPU",
+      "warmup": {
+        "prefill_tps": 828.67,
+        "decode_tps": 46.89,
+        "http_s": 1.3129243,
+        "soc_j": 15.8483715,
+        "mixed_tps": 414.3422362,
+        "token_per_j": 34.3252934,
+        "j_per_token": 0.029133,
+        "soc_w": 12.0710472,
+        "ttft_ms": 621.182749,
+        "tpot_ms": 22.3072392,
+        "start_tctl_c": 53.0,
+        "sensor_points_inside_request": 26
+      },
+      "requests": [
+        {
+          "prefill_tps": 811.46,
+          "decode_tps": 46.92,
+          "http_s": 1.3249607,
+          "soc_j": 11.8465246,
+          "mixed_tps": 410.5782122,
+          "token_per_j": 45.9206408,
+          "j_per_token": 0.0217767,
+          "soc_w": 8.9410384,
+          "ttft_ms": 633.738003,
+          "tpot_ms": 22.2924337,
+          "start_tctl_c": 49.25,
+          "sensor_points_inside_request": 26
+        },
+        {
+          "prefill_tps": 812.87,
+          "decode_tps": 47.14,
+          "http_s": 1.3213689,
+          "soc_j": 11.4842656,
+          "mixed_tps": 411.6942599,
+          "token_per_j": 47.3691589,
+          "j_per_token": 0.0211108,
+          "soc_w": 8.6911879,
+          "ttft_ms": 633.131809,
+          "tpot_ms": 22.1955052,
+          "start_tctl_c": 48.375,
+          "sensor_points_inside_request": 26
+        },
+        {
+          "prefill_tps": 817.05,
+          "decode_tps": 46.89,
+          "http_s": 1.3213991,
+          "soc_j": 11.5770889,
+          "mixed_tps": 411.6848698,
+          "token_per_j": 46.9893602,
+          "j_per_token": 0.0212814,
+          "soc_w": 8.7612359,
+          "ttft_ms": 629.395497,
+          "tpot_ms": 22.3170333,
+          "start_tctl_c": 47.5,
+          "sensor_points_inside_request": 26
+        }
+      ]
+    },
+    "scpu": {
+      "profile": "Olala Safe2 CPU",
+      "warmup": {
+        "prefill_tps": 261.5040056,
+        "decode_tps": 32.7952098,
+        "http_s": 2.904579,
+        "soc_j": 83.6139678,
+        "mixed_tps": 187.2904819,
+        "token_per_j": 6.50609,
+        "j_per_token": 0.1537021,
+        "soc_w": 28.7869491,
+        "ttft_ms": 1959.969606,
+        "tpot_ms": 30.4643003,
+        "start_tctl_c": 47.625,
+        "sensor_points_inside_request": 57
+      },
+      "requests": [
+        {
+          "prefill_tps": 263.531737,
+          "decode_tps": 32.1073172,
+          "http_s": 2.9094577,
+          "soc_j": 79.374493,
+          "mixed_tps": 186.9764241,
+          "token_per_j": 6.8535871,
+          "j_per_token": 0.145909,
+          "soc_w": 27.281542,
+          "ttft_ms": 1944.580189,
+          "tpot_ms": 31.1184045,
+          "start_tctl_c": 51.75,
+          "sensor_points_inside_request": 57
+        },
+        {
+          "prefill_tps": 263.0155451,
+          "decode_tps": 32.7789115,
+          "http_s": 2.8935341,
+          "soc_j": 79.3857312,
+          "mixed_tps": 188.0053855,
+          "token_per_j": 6.8526169,
+          "j_per_token": 0.1459297,
+          "soc_w": 27.4355606,
+          "ttft_ms": 1948.368848,
+          "tpot_ms": 30.4835523,
+          "start_tctl_c": 52.0,
+          "sensor_points_inside_request": 57
+        },
+        {
+          "prefill_tps": 262.7187698,
+          "decode_tps": 32.7189558,
+          "http_s": 2.8974533,
+          "soc_j": 79.6550125,
+          "mixed_tps": 187.7510836,
+          "token_per_j": 6.8294509,
+          "j_per_token": 0.1464247,
+          "soc_w": 27.4913877,
+          "ttft_ms": 1949.915309,
+          "tpot_ms": 30.5595531,
+          "start_tctl_c": 52.25,
+          "sensor_points_inside_request": 57
+        }
+      ]
+    },
+    "safe2": {
+      "profile": "Olala Safe2 hybrid",
+      "warmup": {
+        "prefill_tps": 246.7726761,
+        "decode_tps": 32.8742602,
+        "http_s": 3.0193184,
+        "soc_j": 74.6290265,
+        "mixed_tps": 180.1731167,
+        "token_per_j": 7.2893889,
+        "j_per_token": 0.1371857,
+        "soc_w": 24.717177,
+        "ttft_ms": 2076.860508,
+        "tpot_ms": 30.3925,
+        "start_tctl_c": 45.375,
+        "sensor_points_inside_request": 59
+      },
+      "requests": [
+        {
+          "prefill_tps": 305.0211728,
+          "decode_tps": 32.724102,
+          "http_s": 2.6270481,
+          "soc_j": 66.0734222,
+          "mixed_tps": 207.0765274,
+          "token_per_j": 8.2332651,
+          "j_per_token": 0.1214585,
+          "soc_w": 25.1512037,
+          "ttft_ms": 1680.311236,
+          "tpot_ms": 30.5326872,
+          "start_tctl_c": 49.25,
+          "sensor_points_inside_request": 52
+        },
+        {
+          "prefill_tps": 279.4801015,
+          "decode_tps": 32.7235493,
+          "http_s": 2.7804731,
+          "soc_j": 69.5213916,
+          "mixed_tps": 195.6501597,
+          "token_per_j": 7.8249297,
+          "j_per_token": 0.1277967,
+          "soc_w": 25.00344,
+          "ttft_ms": 1833.351602,
+          "tpot_ms": 30.5462011,
+          "start_tctl_c": 49.5,
+          "sensor_points_inside_request": 54
+        },
+        {
+          "prefill_tps": 303.0991892,
+          "decode_tps": 32.6183256,
+          "http_s": 2.6407065,
+          "soc_j": 66.0887021,
+          "mixed_tps": 206.0054742,
+          "token_per_j": 8.2313615,
+          "j_per_token": 0.1214866,
+          "soc_w": 25.0269015,
+          "ttft_ms": 1690.702919,
+          "tpot_ms": 30.6394602,
+          "start_tctl_c": 50.125,
+          "sensor_points_inside_request": 52
+        }
+      ]
+    },
+    "bcpu": {
+      "profile": "Olala BF16 CPU",
+      "warmup": {
+        "prefill_tps": 309.5443652,
+        "decode_tps": 22.0739392,
+        "http_s": 3.0597702,
+        "soc_j": 80.5747419,
+        "mixed_tps": 177.7911281,
+        "token_per_j": 6.7514954,
+        "j_per_token": 0.1481153,
+        "soc_w": 26.3335924,
+        "ttft_ms": 1656.099724,
+        "tpot_ms": 45.271402,
+        "start_tctl_c": 45.625,
+        "sensor_points_inside_request": 60
+      },
+      "requests": [
+        {
+          "prefill_tps": 294.9335939,
+          "decode_tps": 22.1980828,
+          "http_s": 3.1337264,
+          "soc_j": 64.0375424,
+          "mixed_tps": 173.5952455,
+          "token_per_j": 8.4950168,
+          "j_per_token": 0.1177161,
+          "soc_w": 20.4349502,
+          "ttft_ms": 1737.917994,
+          "tpot_ms": 45.0174502,
+          "start_tctl_c": 47.25,
+          "sensor_points_inside_request": 61
+        },
+        {
+          "prefill_tps": 294.4725433,
+          "decode_tps": 22.2751236,
+          "http_s": 3.1316848,
+          "soc_j": 63.6976698,
+          "mixed_tps": 173.7084163,
+          "token_per_j": 8.5403438,
+          "j_per_token": 0.1170913,
+          "soc_w": 20.3397451,
+          "ttft_ms": 1739.832508,
+          "tpot_ms": 44.8932748,
+          "start_tctl_c": 46.625,
+          "sensor_points_inside_request": 62
+        },
+        {
+          "prefill_tps": 296.4211774,
+          "decode_tps": 22.2804549,
+          "http_s": 3.1199165,
+          "soc_j": 65.1061757,
+          "mixed_tps": 174.3636425,
+          "token_per_j": 8.3555822,
+          "j_per_token": 0.1196805,
+          "soc_w": 20.8679227,
+          "ttft_ms": 1729.240196,
+          "tpot_ms": 44.8557613,
+          "start_tctl_c": 46.75,
+          "sensor_points_inside_request": 61
+        }
+      ]
+    },
+    "iron": {
+      "profile": "Olala BF16 IRON HIGHEST",
+      "warmup": {
+        "prefill_tps": 253.9523819,
+        "decode_tps": 22.1279208,
+        "http_s": 3.4184393,
+        "soc_j": 79.631122,
+        "mixed_tps": 159.1369483,
+        "token_per_j": 6.8314999,
+        "j_per_token": 0.1463807,
+        "soc_w": 23.2945841,
+        "ttft_ms": 2017.585854,
+        "tpot_ms": 45.1826253,
+        "start_tctl_c": 44.75,
+        "sensor_points_inside_request": 68
+      },
+      "requests": [
+        {
+          "prefill_tps": 297.7537042,
+          "decode_tps": 22.0076672,
+          "http_s": 3.1292014,
+          "soc_j": 63.8912211,
+          "mixed_tps": 173.8462749,
+          "token_per_j": 8.5144718,
+          "j_per_token": 0.1174471,
+          "soc_w": 20.4177404,
+          "ttft_ms": 1720.984176,
+          "tpot_ms": 45.4187095,
+          "start_tctl_c": 48.0,
+          "sensor_points_inside_request": 61
+        },
+        {
+          "prefill_tps": 292.698878,
+          "decode_tps": 22.0425165,
+          "http_s": 3.1567849,
+          "soc_j": 62.3388787,
+          "mixed_tps": 172.327233,
+          "token_per_j": 8.7264964,
+          "j_per_token": 0.1145935,
+          "soc_w": 19.7475854,
+          "ttft_ms": 1750.692389,
+          "tpot_ms": 45.3504978,
+          "start_tctl_c": 48.125,
+          "sensor_points_inside_request": 62
+        },
+        {
+          "prefill_tps": 297.7937092,
+          "decode_tps": 22.0196572,
+          "http_s": 3.1282676,
+          "soc_j": 62.8937812,
+          "mixed_tps": 173.8981679,
+          "token_per_j": 8.6495038,
+          "j_per_token": 0.1156136,
+          "soc_w": 20.1049877,
+          "ttft_ms": 1721.641768,
+          "tpot_ms": 45.368145,
+          "start_tctl_c": 48.25,
+          "sensor_points_inside_request": 61
+        }
+      ]
+    },
+    "medium": {
+      "profile": "Olala BF16 FastFlowLM MEDIUM hybrid",
+      "warmup": {
+        "prefill_tps": 235.6582183,
+        "decode_tps": 22.1739958,
+        "http_s": 3.572132,
+        "soc_j": 84.2356287,
+        "mixed_tps": 152.2900042,
+        "token_per_j": 6.4580749,
+        "j_per_token": 0.1548449,
+        "soc_w": 23.5813313,
+        "ttft_ms": 2174.897149,
+        "tpot_ms": 45.0652719,
+        "start_tctl_c": 46.125,
+        "sensor_points_inside_request": 71
+      },
+      "requests": [
+        {
+          "prefill_tps": 344.4645158,
+          "decode_tps": 22.0885351,
+          "http_s": 2.8910101,
+          "soc_j": 57.4539306,
+          "mixed_tps": 188.1695248,
+          "token_per_j": 9.4684558,
+          "j_per_token": 0.1056138,
+          "soc_w": 19.8733066,
+          "ttft_ms": 1487.341227,
+          "tpot_ms": 45.2725316,
+          "start_tctl_c": 50.25,
+          "sensor_points_inside_request": 57
+        },
+        {
+          "prefill_tps": 343.261778,
+          "decode_tps": 22.1452773,
+          "http_s": 2.8925003,
+          "soc_j": 57.5426139,
+          "mixed_tps": 188.0725839,
+          "token_per_j": 9.4538632,
+          "j_per_token": 0.1057769,
+          "soc_w": 19.8937281,
+          "ttft_ms": 1493.381396,
+          "tpot_ms": 45.1272797,
+          "start_tctl_c": 49.75,
+          "sensor_points_inside_request": 57
+        },
+        {
+          "prefill_tps": 343.5148818,
+          "decode_tps": 22.063947,
+          "http_s": 2.8966506,
+          "soc_j": 57.5928762,
+          "mixed_tps": 187.8031154,
+          "token_per_j": 9.4456126,
+          "j_per_token": 0.1058693,
+          "soc_w": 19.8825764,
+          "ttft_ms": 1491.768528,
+          "tpot_ms": 45.3116757,
+          "start_tctl_c": 49.75,
+          "sensor_points_inside_request": 57
+        }
+      ]
+    },
+    "resident": {
+      "profile": "Olala BF16 resident mixer 8/24 M512",
+      "warmup": {
+        "prefill_tps": 223.3104731,
+        "decode_tps": 21.8917123,
+        "http_s": 3.710191,
+        "soc_j": 78.0212012,
+        "mixed_tps": 146.6231809,
+        "token_per_j": 6.9724638,
+        "j_per_token": 0.1434213,
+        "soc_w": 21.028891,
+        "ttft_ms": 2294.654141,
+        "tpot_ms": 45.6553657,
+        "start_tctl_c": 47.125,
+        "sensor_points_inside_request": 73
+      },
+      "requests": [
+        {
+          "prefill_tps": 248.9631802,
+          "decode_tps": 22.1197104,
+          "http_s": 3.459066,
+          "soc_j": 54.5898963,
+          "mixed_tps": 157.2678879,
+          "token_per_j": 9.965214,
+          "j_per_token": 0.1003491,
+          "soc_w": 15.7816869,
+          "ttft_ms": 2058.273865,
+          "tpot_ms": 45.181388,
+          "start_tctl_c": 47.25,
+          "sensor_points_inside_request": 68
+        },
+        {
+          "prefill_tps": 280.7668664,
+          "decode_tps": 22.0699004,
+          "http_s": 3.229203,
+          "soc_j": 54.0138929,
+          "mixed_tps": 168.4626225,
+          "token_per_j": 10.0714829,
+          "j_per_token": 0.0992902,
+          "soc_w": 16.7266949,
+          "ttft_ms": 1824.362517,
+          "tpot_ms": 45.3098806,
+          "start_tctl_c": 46.0,
+          "sensor_points_inside_request": 63
+        },
+        {
+          "prefill_tps": 279.8669102,
+          "decode_tps": 22.0833268,
+          "http_s": 3.234454,
+          "soc_j": 55.021601,
+          "mixed_tps": 168.1891283,
+          "token_per_j": 9.887026,
+          "j_per_token": 0.1011426,
+          "soc_w": 17.0110939,
+          "ttft_ms": 1830.493681,
+          "tpot_ms": 45.2833485,
+          "start_tctl_c": 46.25,
+          "sensor_points_inside_request": 64
+        }
+      ]
+    },
+    "qcpu-q41": {
+      "profile": "Qwen3 Q4_1 CPU",
+      "warmup": {
+        "prefill_tps": 119.576745,
+        "decode_tps": 44.5298012,
+        "http_s": 4.9793639,
+        "soc_j": 183.9939503,
+        "mixed_tps": 109.2509017,
+        "token_per_j": 2.9566189,
+        "j_per_token": 0.3382242,
+        "soc_w": 36.9512959,
+        "ttft_ms": 4283.592955,
+        "tpot_ms": 22.439071,
+        "start_tctl_c": 48.75,
+        "sensor_points_inside_request": 98
+      },
+      "requests": [
+        {
+          "prefill_tps": 119.8521231,
+          "decode_tps": 40.3466165,
+          "http_s": 5.041485,
+          "soc_j": 186.4378533,
+          "mixed_tps": 107.9047143,
+          "token_per_j": 2.9178624,
+          "j_per_token": 0.3427166,
+          "soc_w": 36.9807413,
+          "ttft_ms": 4273.544828,
+          "tpot_ms": 24.7653963,
+          "start_tctl_c": 61.625,
+          "sensor_points_inside_request": 99
+        },
+        {
+          "prefill_tps": 118.5120168,
+          "decode_tps": 40.2015264,
+          "http_s": 5.0923195,
+          "soc_j": 183.0488418,
+          "mixed_tps": 106.8275473,
+          "token_per_j": 2.9718844,
+          "j_per_token": 0.3364868,
+          "soc_w": 35.946064,
+          "ttft_ms": 4321.618365,
+          "tpot_ms": 24.8560932,
+          "start_tctl_c": 62.875,
+          "sensor_points_inside_request": 100
+        },
+        {
+          "prefill_tps": 118.8753648,
+          "decode_tps": 40.1892785,
+          "http_s": 5.0793708,
+          "soc_j": 182.0849788,
+          "mixed_tps": 107.0998802,
+          "token_per_j": 2.987616,
+          "j_per_token": 0.334715,
+          "soc_w": 35.8479401,
+          "ttft_ms": 4308.148161,
+          "tpot_ms": 24.8731263,
+          "start_tctl_c": 62.25,
+          "sensor_points_inside_request": 100
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" role="img" aria-labelledby="title description">
+<title id="title">Efficacité énergétique SoC / SoC energy efficiency</title><desc id="description">Paired CPU and hybrid medians, HTTP 512 + 32, Krackan. Values in the README tables.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g fill="#203047" font-family="system-ui, sans-serif" font-size="13">
+<text x="20" y="33" font-size="20" font-weight="650">Efficacité énergétique SoC / SoC energy efficiency</text>
+<text x="20" y="57">Krackan · HTTP 512 + 32</text>
+<rect x="590" y="45" width="12" height="12" fill="#566782"/><text x="609" y="56">CPU</text>
+<rect x="683" y="45" width="12" height="12" fill="#156a73"/><text x="702" y="56">CPU/NPU</text>
+<line x1="297.00" x2="297.00" y1="80" y2="423" stroke="#dbe1e9"/><text x="297.00" y="445" text-anchor="middle">0</text>
+<line x1="405.00" x2="405.00" y1="80" y2="423" stroke="#dbe1e9"/><text x="405.00" y="445" text-anchor="middle">2</text>
+<line x1="513.00" x2="513.00" y1="80" y2="423" stroke="#dbe1e9"/><text x="513.00" y="445" text-anchor="middle">4</text>
+<line x1="621.00" x2="621.00" y1="80" y2="423" stroke="#dbe1e9"/><text x="621.00" y="445" text-anchor="middle">6</text>
+<line x1="729.00" x2="729.00" y1="80" y2="423" stroke="#dbe1e9"/><text x="729.00" y="445" text-anchor="middle">8</text>
+<line x1="837.00" x2="837.00" y1="80" y2="423" stroke="#dbe1e9"/><text x="837.00" y="445" text-anchor="middle">10</text>
+<text x="900" y="445" text-anchor="end">tokens/J</text>
+<text x="20" y="107">Olala Safe2</text>
+<rect x="297" y="89" width="369.90" height="12" fill="#566782"/><text x="672.90" y="100">6.85</text>
+<rect x="297" y="106" width="444.42" height="12" fill="#156a73"/><text x="747.42" y="117">8.23</text>
+<text x="20" y="155">Qwen3-1.7B Q8_0</text>
+<rect x="297" y="137" width="305.10" height="12" fill="#566782"/><text x="608.10" y="148">5.65</text>
+<rect x="297" y="154" width="329.94" height="12" fill="#156a73"/><text x="632.94" y="165">6.11</text>
+<text x="20" y="203">Falcon H1R 7B Q8_0</text>
+<rect x="297" y="185" width="60.48" height="12" fill="#566782"/><text x="363.48" y="196">1.12</text>
+<rect x="297" y="202" width="59.40" height="12" fill="#156a73"/><text x="362.40" y="213">1.10</text>
+<text x="20" y="251">Ministral 3 8B Q8_0</text>
+<rect x="297" y="233" width="58.32" height="12" fill="#566782"/><text x="361.32" y="244">1.08</text>
+<rect x="297" y="250" width="63.18" height="12" fill="#156a73"/><text x="366.18" y="261">1.17</text>
+<text x="20" y="299">Olala BF16 · IRON HIGHEST</text>
+<rect x="297" y="281" width="459.00" height="12" fill="#566782"/><text x="762.00" y="292">8.50</text>
+<rect x="297" y="298" width="467.10" height="12" fill="#156a73"/><text x="770.10" y="309">8.65</text>
+<text x="20" y="347">Olala BF16 · FastFlowLM MEDIUM</text>
+<rect x="297" y="329" width="459.00" height="12" fill="#566782"/><text x="762.00" y="340">8.50</text>
+<rect x="297" y="346" width="510.30" height="12" fill="#156a73"/><text x="813.30" y="357">9.45</text>
+<text x="20" y="395">Olala BF16 · Mixer 8/24</text>
+<rect x="297" y="377" width="459.00" height="12" fill="#566782"/><text x="762.00" y="388">8.50</text>
+<rect x="297" y="394" width="538.38" height="12" fill="#156a73"/><text x="841.38" y="405">9.97</text>
+</g>
+</svg>

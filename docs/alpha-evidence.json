@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "platform": {
+    "cpu": "AMD Ryzen AI 5 340",
+    "npu": "RyzenAI-npu6",
+    "linux": "7.0.0-44-generic",
+    "firmware": "1.1.2.64",
+    "fastflow_sdk": "0.1.0",
+    "profile": "Ubuntu Balanced / NPU Default"
+  },
+  "wi": {
+    "useful_operations": 11551113216,
+    "isolated_historical": {
+      "useful_int8_tops": 25.433,
+      "hrx_us": 454.174
+    },
+    "isolated_revalidation": {
+      "timed_calls": 120,
+      "hrx_us": 465.299,
+      "hrx_p95_us": 512.568,
+      "int16_cpu_readable_us": 551.02,
+      "bf16_reconstruction_us": 1122.465
+    },
+    "batched_hrx": {
+      "projections_per_lot": 20,
+      "measured_lots": 96,
+      "chained_lots_over_30_tops": 25,
+      "chained_lots": 32,
+      "exact_int16_codes_in_two_final_regions": 7864320,
+      "useful_tops_by_campaign": {
+        "batch": {
+          "separate": 26.27753,
+          "queued": 29.20219,
+          "chained": 30.090557
+        },
+        "batch-reversed": {
+          "separate": 26.733249,
+          "queued": 29.211665,
+          "chained": 30.101672
+        }
+      },
+      "independently_recomputed": true
+    }
+  },
+  "tilecontrol": {
+    "exact_issue_identity_calls": 16,
+    "matrix_packets": 368640,
+    "nonmatrix_packets": 129674,
+    "median_group_stall_cycles": 106641.5,
+    "no_overlap_joint_calls": 16,
+    "median_clock_bracket_bounds_ghz": [
+      1.73465,
+      1.794255
+    ],
+    "scope": "20 Wi, MemTile, including command boundaries"
+  },
+  "qwen_cpu_control": {
+    "olala": {
+      "512+0": {
+        "samples": [
+          278.245,
+          278.304,
+          273.177,
+          267.654,
+          267.181,
+          267.118
+        ],
+        "median_tokens_s": 270.4155
+      },
+      "512+32": {
+        "samples": [
+          186.989,
+          187.965,
+          188.207,
+          187.86,
+          188.096,
+          188.271
+        ],
+        "median_tokens_s": 188.03050000000002
+      }
+    },
+    "qwen": {
+      "512+0": {
+        "samples": [
+          232.186,
+          232.149,
+          231.335,
+          231.921,
+          232.641,
+          232.456
+        ],
+        "median_tokens_s": 232.16750000000002
+      },
+      "512+32": {
+        "samples": [
+          166.215,
+          160.759,
+          167.037,
+          165.56,
+          165.948,
+          165.883
+        ],
+        "median_tokens_s": 165.9155
+      }
+    }
+  },
+  "clean_rebuild": {
+    "wi": {
+      "final.xclbin": "34a03629a3effbe008bde4c8837b211678ecac60e181e472c5cda3276c406637",
+      "insts.bin": "4dbd6694d8e00229476a4e64aeefd61f3c120a927c7e00eca2410ca6bcd91061",
+      "input_with_addresses.mlir": "2494832c9331586b8c5b8dc4386d3e219a52047020d4bcc44bc90e34347a4717",
+      "aie.mlir": "b3b79d08073d204723d2d90418a608329ecce2a8de667ab092eeb723bebbad50",
+      "main.pdi": "61639c42b3a057f19baee1ecbdbda3d098aacc41adf8cf3e4c4f84b4ee133df0",
+      "mamba_int8_band_init2.o": "eddd50aa99bc4b75ed2958c7183b5841de98573c3cb485b62eb148fc0199b661",
+      "mamba_int8_band_update2.o": "7ac19a50a0dd9189fe3c5481efc98abf4239727f8a36672738759e34509a908e",
+      "mamba_int8_band_final2.o": "2932d296421467d40124b1edb4627d34b174cdc2b5436d3240a0f3cff7824945",
+      "cdo_main/main_aie_cdo_elfs.bin": "863857b8c1492d8d9efdc1d32402e7d8e351dd798d0c205ce7fab756a3459ca6",
+      "cdo_main/main_aie_cdo_enable.bin": "642a2ad2c2ddb476f96829d31f4de962ab3c864a53cafff7c68452a0a5e01e49",
+      "cdo_main/main_aie_cdo_init.bin": "d16179a83b19d0564cc1e8b5fcf39199ea322bec32bc75f4af15fa100ab13baa",
+      "reference_pdi_match": true,
+      "reference_transaction_match": true
+    },
+    "minimal_reported_events": [
+      0,
+      7,
+      19,
+      257,
+      7
+    ],
+    "wi_exact_test_lots": 6,
+    "source_revision": "1f50b6337591eac957d5874a4f6bb6deae4cd99c",
+    "isolated_verified_int16_sha256": "ebbe44bca91120a12a29ccb90a43f9ec06b47e82d133210330fc4264abcac2a4",
+    "isolated_verified_bf16_sha256": "ce042083a70651446620551f875c6b1b2c8590b8fcf7c92f656608529f724afb",
+    "isolated_timed_smoke_calls": 4,
+    "verified_core_smoke_calls": 4,
+    "verified_memtile_smoke_calls": 5,
+    "verified_boundaries_smoke_calls": 4,
+    "short_hardware_log_sha256": {
+      "batch-hardware.jsonl": "71c890b91893d3fad609f9bd13ad1c7f7f69d5a135402b61d69c6a1d64b3ee9b",
+      "boundary-hardware.jsonl": "dce8c8d158cd7d5c161a1b8b7be2311cdb300c51daa7bbf185a6f1693dc568e1",
+      "core-hardware.jsonl": "772ba9c75b64911bc942567d8e72f93e50a4a89f0e7dd5f1095c51be0784e8c1",
+      "isolated-hardware.jsonl": "d8539cd493b48bc22b982e5f2cc3369d48f3970ba1ec9ea0f6d27fc9a5837e31",
+      "memtile-hardware.jsonl": "248925d9c010c432aaa2fef1db48acd7285805caafc0a424444d599c40a5f960",
+      "minimal-hardware.jsonl": "20e5b70db2990b88fa371659629bb6a000f9eaa4199f249d690add3053f7e10f"
+    }
+  },
+  "local_measurement_log_sha256": {
+    "aie2p-wi-clock/batch.jsonl": "addc04f037679a047cd7f5dbea29e0f06bbc7594d786da4f4f7398f8246d1b3f",
+    "aie2p-wi-clock/batch-reversed.jsonl": "564077747f7fd027100394c68d4bb7b3297f9c2aa5c55465c238789c2a8998bc",
+    "aie2p-wi-clock/chain.jsonl": "916dfc00d953e6720c13a983f44c9c75926af4c55e922e92e2b49262f31f1fc2",
+    "aie2p-wi-clock/bracket.jsonl": "86296681bbb942645dc4d37e485c44cfc89f7ea789a9aa74ecb2981ad9d179f5",
+    "aie2p-wi-clock/cross-domain.jsonl": "bac9aa55570a86998f6a439aa08dfeb698a58cb49eb30b811b45d468244ec300",
+    "aie2p-wi-clock/boundaries.jsonl": "3bd50b881823f5a39f6eacf5a04267685d04bcf96cfa732ef80d06c73c3f8327",
+    "aie2p-wi-stalls/krackan.jsonl": "87d09dbc74cb9db10999cc01100533b5d9fe67b5782dc29de09e7ffda76473ca",
+    "aie2p-wi-stalls/joint.jsonl": "28beb7bd60777cff6e51329d2c1b7e7b880a2512f01c593adda845f078666b8a",
+    "aie2p-wi-stalls/first-fragment.jsonl": "50afcbe69fd6af6a11e0ceac2c781e651ef15d50951eb2cf184b5d771a1c0786",
+    "results/alpha-qwen.J5g4v4Su/olala-a.json": "2b348e53ff9dbd68a0a6c39256600a7e15cecee7006e2dc85645f711bd8ba6a0",
+    "results/alpha-qwen.J5g4v4Su/olala-d.json": "4ea878981b3bac4feba2436c327abe417a2ca38e627c40a7dfda072ef0caed50",
+    "results/alpha-qwen.J5g4v4Su/qwen-b.json": "8cf426f8a4208b2b7c5f2a3c53015be7d131603f7dd01ed90caed5059dfd3121",
+    "results/alpha-qwen.J5g4v4Su/qwen-c.json": "2fef59db6a8520bc94350a8c9b5236182f1fdc31e94d25e4fcdf7296def51523"
+  }
+}
