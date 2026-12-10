@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "engine": "v0.1.1-alpha",
+  "models": [
+    {
+      "id": "olala:Q8_0",
+      "architecture": "olala",
+      "parameters": 6775272608,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "Q8_0",
+      "bytes": 6876038592,
+      "source": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+      "gguf_source": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+      "revision": "f0bade9a063e59c30c6418b1f1e38700a93fc6c9",
+      "license": "apache-2.0",
+      "license_url": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/blob/f0bade9a063e59c30c6418b1f1e38700a93fc6c9/LICENSE",
+      "filename": "Olala-v1.0-mini-7A1B-q8_0-safe2.gguf",
+      "sha256": "0bb4560fa6800b41d16a15507ad1843ca17c0849ce0cc989bca337dcf55136d7",
+      "url": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/resolve/f0bade9a063e59c30c6418b1f1e38700a93fc6c9/Olala-v1.0-mini-7A1B-q8_0-safe2.gguf",
+      "status": "optimized",
+      "compatibility": {
+        "cpu": "validated",
+        "hybrid": "validated"
+      },
+      "evidence": "docs/moteur-portable-v0.1.1-alpha.md#contr\u00f4les-fonctionnels",
+      "recommended": true,
+      "note": "Safe2 on Krackan. CPU and hybrid verified with the portable v0.1.1-alpha engine."
+    },
+    {
+      "id": "olala:BF16",
+      "architecture": "olala",
+      "parameters": 6775272608,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "BF16",
+      "bytes": 13594188096,
+      "source": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+      "gguf_source": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+      "revision": "f0bade9a063e59c30c6418b1f1e38700a93fc6c9",
+      "license": "apache-2.0",
+      "license_url": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/blob/f0bade9a063e59c30c6418b1f1e38700a93fc6c9/LICENSE",
+      "filename": "Olala-v1.0-mini-7A1B-bf16.gguf",
+      "sha256": "b266da8e292fb502b161ef0af413242f40c3d5736ebbcb5153fbf9c16bef5747",
+      "url": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/resolve/f0bade9a063e59c30c6418b1f1e38700a93fc6c9/Olala-v1.0-mini-7A1B-bf16.gguf",
+      "status": "experimental",
+      "compatibility": {
+        "cpu": "unverified",
+        "hybrid": "unverified"
+      }
+    },
+    {
+      "id": "olala:Q5_K_M",
+      "architecture": "olala",
+      "parameters": 6775272608,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "Q5_K_M",
+      "bytes": 5990551040,
+      "source": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+      "gguf_source": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+      "revision": "f0bade9a063e59c30c6418b1f1e38700a93fc6c9",
+      "license": "apache-2.0",
+      "license_url": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/blob/f0bade9a063e59c30c6418b1f1e38700a93fc6c9/LICENSE",
+      "filename": "Olala-v1.0-mini-7A1B-q5_k_m.gguf",
+      "sha256": "ed353d2632c406be9ca2022b35e4c13049d6f8f7390b1c1bb61d6a7d6b971860",
+      "url": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/resolve/f0bade9a063e59c30c6418b1f1e38700a93fc6c9/Olala-v1.0-mini-7A1B-q5_k_m.gguf",
+      "status": "experimental",
+      "compatibility": {
+        "cpu": "unverified",
+        "hybrid": "unverified"
+      }
+    },
+    {
+      "id": "olala:Q4_K_M",
+      "architecture": "olala",
+      "parameters": 6775272608,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "Q4_K_M",
+      "bytes": null,
+      "source": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+      "gguf_source": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+      "revision": "f0bade9a063e59c30c6418b1f1e38700a93fc6c9",
+      "license": "apache-2.0",
+      "license_url": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/blob/f0bade9a063e59c30c6418b1f1e38700a93fc6c9/LICENSE",
+      "filename": null,
+      "sha256": null,
+      "url": null,
+      "status": "unsupported",
+      "compatibility": {
+        "cpu": "unverified",
+        "hybrid": "unverified"
+      },
+      "note": "No official Q4 GGUF at this revision. Local GGUF import is available."
+    },
+    {
+      "id": "qwen3:1.7b-Q8_0",
+      "architecture": "qwen3",
+      "parameters": 1720574976,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "Q8_0",
+      "bytes": 1834426016,
+      "source": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF",
+      "gguf_source": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF",
+      "revision": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
+      "license": "apache-2.0",
+      "license_url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/main/LICENSE",
+      "filename": "Qwen3-1.7B-Q8_0.gguf",
+      "sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf",
+      "status": "experimental",
+      "compatibility": {
+        "cpu": "unverified",
+        "hybrid": "unsupported"
+      },
+      "note": "The research hybrid prototype is separate from the portable Safe2 engine."
+    },
+    {
+      "id": "falcon-h1r:7b-Q8_0",
+      "architecture": "falcon-h1",
+      "parameters": 7585648736,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "Q8_0",
+      "bytes": 8069003296,
+      "source": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF",
+      "gguf_source": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF",
+      "revision": "2dc053e015a9e3c5b954aa81e00aaed24bef830f",
+      "license": "falcon-llm-license",
+      "license_url": "https://falconllm.tii.ae/falcon-terms-and-conditions.html",
+      "filename": "Falcon-H1R-7B-Q8_0.gguf",
+      "sha256": "4c96b2ff690766257852dfd51044996521ba0bacaf9939953e5aaabdfd50898a",
+      "url": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF/resolve/2dc053e015a9e3c5b954aa81e00aaed24bef830f/Falcon-H1R-7B-Q8_0.gguf",
+      "status": "experimental",
+      "compatibility": {
+        "cpu": "unverified",
+        "hybrid": "unsupported"
+      }
+    },
+    {
+      "id": "falcon-h1r:7b-Q4_K_M",
+      "architecture": "falcon-h1",
+      "parameters": 7585648736,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "Q4_K_M",
+      "bytes": 4598343712,
+      "source": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF",
+      "gguf_source": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF",
+      "revision": "2dc053e015a9e3c5b954aa81e00aaed24bef830f",
+      "license": "falcon-llm-license",
+      "license_url": "https://falconllm.tii.ae/falcon-terms-and-conditions.html",
+      "filename": "Falcon-H1R-7B-Q4_K_M.gguf",
+      "sha256": "88c23612111f9c4f5476177d09ec5556c0f8df44e7cefaf711ebb3b3989db654",
+      "url": "https://huggingface.co/tiiuae/Falcon-H1R-7B-GGUF/resolve/2dc053e015a9e3c5b954aa81e00aaed24bef830f/Falcon-H1R-7B-Q4_K_M.gguf",
+      "status": "experimental",
+      "compatibility": {
+        "cpu": "unverified",
+        "hybrid": "unsupported"
+      }
+    },
+    {
+      "id": "ministral-3:3b-Q8_0",
+      "architecture": "mistral3",
+      "parameters": 3429006336,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "Q8_0",
+      "bytes": 3651679744,
+      "source": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16",
+      "gguf_source": "https://huggingface.co/ggml-org/Ministral-3-3B-Instruct-2512-GGUF",
+      "revision": "742ab8db17d5c8ee5dc8f5afb5acfc2da1c33b26",
+      "license": "apache-2.0",
+      "license_url": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16",
+      "filename": "Ministral-3-3B-Instruct-2512-Q8_0.gguf",
+      "sha256": "70c6e5b77435062a46bfa3f0b9fa21744a10161ed23eabe9fdc47b3fb6711ad3",
+      "url": "https://huggingface.co/ggml-org/Ministral-3-3B-Instruct-2512-GGUF/resolve/742ab8db17d5c8ee5dc8f5afb5acfc2da1c33b26/Ministral-3-3B-Instruct-2512-Q8_0.gguf",
+      "status": "experimental",
+      "compatibility": {
+        "cpu": "unverified",
+        "hybrid": "unsupported"
+      },
+      "note": "Text weights converted by ggml-org. Vision projector is separate."
+    }
+  ]
+}

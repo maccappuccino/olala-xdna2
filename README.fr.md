@@ -1,114 +1,145 @@
-# olala-xdna2
+# llama-xdna2
 
-[English](README.md)
+[English](README.md) · [Télécharger le logiciel binaire](https://github.com/maccappuccino/olala-xdna2/releases/download/v0.1.1-alpha/llama-xdna2-v0.1.1-alpha-ui-linux-x86_64-krackan.tar.gz) · [Vérifier le lot](docs/telechargements-v0.1.1-alpha.md)
 
-olala-xdna2 est un projet communautaire d’exploitation et d’optimisation d’AMD XDNA 2 sous Linux. Il s’appuie sur llama.cpp et prend Olala mini 7A1B comme modèle de référence et priorité d’optimisation. Qwen3, Falcon H1R et Ministral 3 servent à vérifier dans quelle mesure le backend se généralise. Le projet est indépendant d’AMD, de ROCm et d’OVHcloud.
+**llama-xdna2** est un moteur d’inférence locale spécialisé AMD XDNA 2 sous Linux. **Olala**, le LLM d’OVHcloud, est le modèle spécifiquement optimisé. Le projet `olala-xdna2` est indépendant du projet officiel llama.cpp et réutilise llama.cpp/GGML via le fork OVH.
 
-- Backend hybride CPU/NPU XDNA 2 pour llama.cpp.
-- Optimisation du préremplissage d’Olala Mamba-3 MIMO MoE.
-- Kernels natifs AIE2P, générateurs de graphes et soumission par HRX.
-- Instrumentation matérielle TileControl réutilisable sans LLM.
-- Recherche ouverte avec des versions épinglées, des contrôles appariés et des résultats négatifs documentés.
+**Plateforme qualifiée pour v0.1.1-alpha** · Krackan, AMD Ryzen AI 5 340, Ubuntu 26.04 x86_64, noyau `7.0.0-48-generic`. L’exécution hybride a été vérifiée avec le firmware NPU `1.1.2.64`. **Olala Q8_0 Safe2 est le seul modèle qualifié**, en CPU et en hybride.
 
-## Architecture et plateforme de référence
+Le [lot GitHub v0.1.1-alpha](https://github.com/maccappuccino/olala-xdna2/releases/tag/v0.1.1-alpha) contient les archives, l’installateur, le manifeste SHA-256 et sa signature. Cette version est une alpha expérimentale.
 
-Le fork de llama.cpp conserve le graphe GGML, le tokenizer et l’état du modèle sur l’hôte. Un greffon sélectionne les projections prises en charge au préremplissage et lance les programmes AIE2P natifs sur le NPU via HRX. Le CPU exécute les autres opérations et le décodage token par token dans les profils hybrides mesurés. Les outils TileControl instrumentent les graphes AIE2P et rapportent les compteurs via les flux de l’array. Voir [l’architecture du backend](docs/xdna-engine.md) et [le guide TileControl](docs/tilecontrol-aie2p.md).
+[1. Utilisateurs](#1-utilisateurs) · [2. Développeurs](#2-développeurs) · [3. Chercheurs](#3-chercheurs)
 
-La plateforme validée est un Sapphire Edge IA avec AMD Ryzen AI 5 340 (Krackan), Radeon 840M et NPU AMD XDNA 2 de 32 tuiles de calcul, annoncé à 50 TOPS. Les essais utilisent Ubuntu 26.04.1 LTS, le noyau `7.0.0-44-generic`, `amdxdna`, le firmware NPU `1.1.2.64`, FastFlow SDK `0.1.0` et, pour les profils concernés, FastFlowLM `1.0.14`. Les comparaisons matérielles utilisent Ubuntu Balanced et NPU Default. Les [prérequis](PREREQUISITES.md) précisent les versions épinglées de llama.cpp, IRON, mlir-aie et du compilateur. La validation matérielle porte sur cette plateforme Krackan.
+## 1. Utilisateurs
 
-## Projection Wi native INT8
+### Prérequis d’exécution
 
-| Mesure jusqu’au retour de synchronisation HRX | Résultat |
-|---|---:|
-| 20 projections indépendantes chaînées dans une commande | **30,102 TOPS INT8 utiles** |
-| Une projection isolée | **25,433 TOPS INT8 utiles à 454,174 µs** |
-| Isolé, sortie INT16 lisible par le CPU (revalidation) | 20,963 TOPS INT8 utiles à 551,020 µs |
-| Isolé, reconstruction BF16 comprise (revalidation) | 10,291 TOPS INT8 utiles à 1 122,465 µs |
+- Python 3.11 ou plus récent pour l’installateur et la commande `llama-xdna2`, Bash et `realpath`.
+- Chargeur ELF x86_64, glibc 2.43 ou plus récente, `libstdc++.so.6`, `libgcc_s.so.1` et `libgomp.so.1`.
+- Pour le backend hybride, pilote `amdxdna` actif, firmware NPU qualifié et accès en lecture-écriture à `/dev/accel/accel0`. HRX et les images Safe2 sont dans le lot.
+- Prévoir environ 6,40 Gio pour le GGUF Olala Q8_0 Safe2 dans le magasin de modèles. `sha256sum` sert à vérifier l’archive. `curl` est utile pour l’exemple HTTP, et OpenSSL CLI est requis seulement pour la vérification d’une signature détachée.
 
-Les deux ordres de passage du lot donnent 30,091 et 30,102 TOPS INT8 utiles. Le second atteint **60,20 %** des 50 TOPS nominaux. Le calcul du débit utile compte deux opérations par multiplication-accumulation sur M512 × K1536 × N7344 et exclut les colonnes de remplissage. Les deux chemins produisent une sortie INT16. Le lot retourne à la fin du chaînage. Un rejeu isolé distinct mesure 465,299 µs jusqu’au retour HRX, 551,020 µs jusqu’à l’INT16 lisible par le CPU et 1 122,465 µs jusqu’à la fin de la reconstruction BF16. Le [budget temporel Wi](docs/budget-wi-aie2p.md) et le [dossier de publication](docs/publication-v0.1.0-alpha.md) détaillent ces frontières et les contrôles bit à bit. Les mesures d’inférence ci-dessous s’expriment en tokens et en énergie SoC.
+### Installer et vérifier
 
-## Inférence sur Krackan
+Placer l’archive et `install-llama-xdna2.py` dans le même dossier en les obtenant par un canal de confiance. Depuis ce dossier, vérifier l’archive puis installer dans `~/.local`. Les commandes s’utilisent sans clone Git, compilation ni sudo.
 
-Chaque comparatif CPU/NPU utilise sa propre référence CPU avec le même GGUF. Les tableaux rapportent les médianes HTTP après chauffe avec 512 tokens d’entrée, 32 tokens générés, six cœurs physiques, Ubuntu Balanced et NPU Default. TTFT désigne la latence du premier token transmis et TPOT la durée par token généré. La puissance et l’énergie SoC sont mesurées à partir du capteur `power1_input` du pilote Radeon, dans le périmètre de ce capteur. Les protocoles détaillent les répétitions, la dispersion et la méthode de mesure. [Protocole Olala et Qwen3](docs/comparaison-olala-qwen3-krackan.md) · [Protocole Falcon et Ministral](docs/falcon-ministral-krackan.md)
+```bash
+archive=llama-xdna2-v0.1.1-alpha-ui-linux-x86_64-krackan.tar.gz
+digest=f905100313c08ddf0367b14e63421a4d0ed4e76f378c9e3c84c713bec63782fc
+printf '%s  %s\n' "$digest" "$archive" | sha256sum --strict -c - &&
+  python3 install-llama-xdna2.py install --archive "$archive" --sha256 "$digest"
+export PATH="$HOME/.local/bin:$PATH"
 
-### Profils Q8_0 et Safe2 appariés
+llama-xdna2 --version
+llama-xdna2 --help
+llama-xdna2 doctor
+```
 
-| Modèle et backend | Prérempl. t/s | Décodage t/s | Mixte t/s | Tokens/J | J/token | SoC W | TTFT ms | TPOT ms | Écart mixte | Écart tokens/J |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Olala Safe2 CPU | 263,02 | 32,72 | 187,75 | 6,85 | 0,1459 | 27,44 | 1948,4 | 30,56 | — | — |
-| Olala Safe2 CPU/NPU | 303,10 | 32,72 | **206,01** | **8,23** | 0,1215 | 25,03 | 1690,7 | 30,55 | **+9,7 %** | **+20,1 %** |
-| Qwen3-1.7B Q8_0 CPU | 232,60 | 30,62 | 169,18 | 5,65 | 0,1769 | 29,94 | 2202,6 | 32,64 | — | — |
-| Qwen3-1.7B Q8_0 CPU/NPU | 257,29 | 30,58 | 181,06 | 6,11 | 0,1637 | 29,64 | 1991,6 | 32,67 | +7,0 % | +8,0 % |
-| Falcon H1R 7B Q8_0 CPU | 48,42 | 7,17 | 36,51 | 1,12 | 0,8965 | 32,76 | 10576,9 | 139,40 | — | — |
-| Falcon H1R 7B Q8_0 CPU/NPU | 47,65 | 7,19 | 36,11 | 1,10 | 0,9062 | 32,73 | 10747,1 | 138,99 | **−1,1 %** | **−1,1 %** |
-| Ministral 3 8B Instruct Q8_0 CPU | 47,32 | 6,87 | 35,48 | 1,08 | 0,9240 | 32,78 | 10820,2 | 145,61 | — | — |
-| Ministral 3 8B Instruct Q8_0 CPU/NPU | 52,07 | 6,86 | 37,91 | 1,17 | 0,8558 | 32,44 | 9835,6 | 145,73 | +6,9 % | +8,0 % |
+`doctor` indique l’état CPU et NPU séparément. Le code de sortie est `0` si les deux sont disponibles, `2` si seul le CPU est disponible et `1` si les prérequis CPU échouent. [Détails de l’installateur et de la signature](docs/installateur-v0.1.1-alpha.md)
 
-### Profils Olala BF16 appariés
+### Première conversation
 
-| Backend | Prérempl. t/s | Décodage t/s | Mixte t/s | Tokens/J | J/token | SoC W | TTFT ms | TPOT ms | Écart mixte | Écart tokens/J |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| CPU | 294,93 | 22,28 | 173,71 | 8,50 | 0,1177 | 20,43 | 1737,9 | 44,89 | — | — |
-| CPU/NPU IRON HIGHEST | 297,75 | 22,02 | 173,85 | 8,65 | 0,1156 | 20,10 | 1721,6 | 45,37 | +0,1 % | +1,8 % |
-| CPU/NPU FastFlowLM MEDIUM | **343,51** | 22,09 | 188,07 | 9,45 | 0,1058 | 19,88 | 1491,8 | 45,27 | +8,3 % | +11,3 % |
-| CPU/NPU mixer résident 8/24 M512 | 279,87 | 22,08 | 168,19 | **9,97** | 0,1003 | **16,73** | 1830,5 | 45,28 | −3,2 % | **+17,3 %** |
+```bash
+llama-xdna2 model pull olala:Q8_0
+llama-xdna2 run olala:Q8_0 --backend cpu --reasoning disabled
+```
 
-![Débit d’inférence mixte sur CPU et CPU/NPU](docs/krackan-performance.svg)
+Confirmer le téléchargement lorsqu’il est proposé, puis saisir par exemple « Quelle est la capitale de la France ? ». La réponse s’affiche en cours de génération. Poser ensuite une question de suivi ou saisir `/exit`. Après confirmation de l’accès au NPU par `doctor`, remplacer `--backend cpu` par `--backend hybrid`. Si le GGUF manque, `run` peut aussi proposer lui-même le téléchargement.
 
-![Efficacité énergétique SoC sur CPU et CPU/NPU](docs/krackan-energy.svg)
+### Choisir et gérer les modèles
 
-Le chemin commun à Qwen3, Falcon et Ministral déporte les projections d’attention Q et O au préremplissage M512, avec 56, 88 et 68 soumissions par requête mesurée. Safe2 déporte 29 projections d’entrée Mamba. Olala compte environ 6,8 milliards de paramètres, dont environ 1 milliard actif par token. Qwen3 est un Transformer dense de 1,7 milliard de paramètres. Safe2 quantifie principalement en Q8_0 et préserve une précision supérieure pour certains tenseurs. Le backend hybride convertit les poids selon les besoins de ses kernels NPU. Chaque paire conserve ses propres poids et tokenizer. Les différences d’architecture, de tokenisation, de paramètres actifs et d’opérations déléguées limitent l’interprétation des débits absolus entre modèles. [Modèles et backends](docs/comparaison-olala-qwen3-krackan.md) · [Détails Falcon et Ministral](docs/falcon-ministral-krackan.md)
+| Commande | Usage |
+|---|---|
+| `llama-xdna2 model search` | Lister le catalogue. Ajouter un terme, par exemple `Q5`, pour filtrer. |
+| `llama-xdna2 model list` | Lister les modèles installés. |
+| `llama-xdna2 model pull olala:Q8_0` | Télécharger la variante épinglée, avec confirmation, reprise et contrôle de l’intégrité. |
+| `llama-xdna2 model info olala:Q8_0` | Afficher l’architecture, la quantification, la taille, les empreintes, la licence et la compatibilité. |
+| `llama-xdna2 model import /chemin/modele.gguf` | Ajouter un GGUF local au magasin. `--name mon-modele` lui donne un nom local. |
+| `llama-xdna2 model remove olala:Q8_0` | Retirer le modèle après confirmation. La copie gérée est effacée à la suppression de sa dernière référence. Le fichier source importé reste à son emplacement. |
 
-## Compatibilité et validation numérique
+`run` et `chat` sont équivalents. Indiquer une référence du catalogue, un nom local ou `--model /chemin/modele.gguf`. Dans un terminal, `llama-xdna2 chat --backend cpu` ouvre le sélecteur. Les tours partagent leur historique et `/clear` le réinitialise. [Guide du gestionnaire GGUF](docs/gestionnaire-gguf-v0.1.1-alpha.md)
 
-| Profil | Statut sur Krackan | Périmètre |
+| Option | Effet |
+|---|---|
+| `--backend cpu\|hybrid` | Choix explicite du backend. Le mode hybride refuse un modèle non qualifié ou un NPU inaccessible. |
+| `--context 4096` | Fenêtre de contexte, historique compris. Valeur par défaut de 4 096 tokens. |
+| `--max-tokens 256` | Budget de génération par réponse, raisonnement compris. Par défaut, 256 tokens pour le chat et 8 pour le banc. |
+| `--temperature 0.3` | Température d’échantillonnage. La température `0` sélectionne l’échantillonnage glouton. |
+| `--reasoning disabled` | `default`, `disabled`, `enabled`, `low`, `medium` et `high` selon le template GGUF. |
+
+Safe2 déporte sur le NPU les projections d’entrée Mamba fusionnées pour les lots de préremplissage éligibles de 96 à 512 tokens. Les lots courts, les autres opérations, la récurrence et le décodage utilisent le CPU. Le greffon affiche les dispatchs observés à la fermeture lorsqu’il a envoyé du travail au NPU.
+
+### Compatibilité de la distribution portable
+
+| Modèle | CPU | Hybride XDNA 2 |
 |---|---|---|
-| Olala mini 7A1B Safe2 CPU et CPU/NPU | **Stable** | Référence CPU et préremplissage hybride validé sur 29 projections. Récurrence Mamba et décodage sur CPU. |
-| Qwen3-1.7B Q8_0 CPU et CPU/NPU | Référence CPU / **hybride expérimental** | Le chemin Q/O M512 corrigé atteint des erreurs L2 échantillonnées maximales de 0,344 % (Q) et 0,439 % (O), et 98,235 % d’accord top-1 sur quatre blocs WikiText-2. |
-| Falcon H1R 7B Q8_0 CPU et CPU/NPU | Référence CPU / **hybride non recommandé** | Erreur L2 échantillonnée maximale de 0,361 % et accord top-1 de 98,039 % sur deux blocs. Le débit mixte et l’efficacité diminuent en hybride. |
-| Ministral 3 8B Instruct Q8_0 CPU et CPU/NPU | Référence CPU / **hybride expérimental** | Erreur L2 échantillonnée maximale de 0,395 % et accord top-1 de 99,412 % sur deux blocs. |
-| Olala BF16 CPU, IRON HIGHEST, FastFlowLM MEDIUM et mixer résident | Référence CPU / **hybrides expérimentaux** | Contrôles de placement et contrôles numériques distincts pour chaque profil. Le mixer résident améliore l’efficacité et réduit le débit mixte dans cette charge. |
-| Olala avec récurrence Mamba sur NPU au décodage | **Non recommandé** | Un banc apparié distinct atteint 16,76 t/s avec la récurrence sur NPU et 33,76 t/s avec la récurrence sur CPU. |
+| **Olala Q8_0 Safe2** | **Qualifié** | **Qualifié sur Krackan** |
+| Olala BF16, Q5_K_M | À vérifier | À vérifier |
+| Olala Q4_K_M | À vérifier | À vérifier |
+| Qwen3 1.7B Q8_0 | À vérifier | Hors du greffon livré |
+| Falcon H1R 7B Q8_0, Q4_K_M | À vérifier | Hors du greffon livré |
+| Ministral 3 3B Q8_0 texte | À vérifier | Hors du greffon livré |
 
-Le contrôle local des projections applique un seuil de 1 % sur l’erreur L2 échantillonnée pour Qwen3, Falcon et Ministral. Les contrôles de logits rapportent séparément l’accord top-1 et la divergence KL. Les contrôles bit à bit de Wi couvrent les sorties INT16 indépendantes et la reconstruction BF16 correspondante. Le profil NPU Qwen3 dans FastFlowLM utilise un paquet Q4_1 et son propre frontend. Le paquet pris en charge, les limites du GGUF Q8_0 et les témoins CPU Q4_1 sont documentés à part. [Validation Safe2](docs/protocoles-experimentaux.md) · [Validation Qwen3 hybride](docs/qwen3-hybride-xdna2.md) · [Contrôles BF16](docs/bfp16-fastflowlm.md) · [Étude Qwen3 avec FastFlowLM](docs/qwen3-npu-controle.md)
+Olala Q4_K_M n’a pas d’archive GGUF officielle à la révision épinglée. Les autres GGUF locaux peuvent être essayés en CPU, avec un statut de compatibilité affiché. [Catalogue et révisions](catalog/gguf-v1.json)
 
-## Instrumentation matérielle TileControl
+### Servir Olala et connecter une application
 
-Le [générateur de paquets](scripts/tilecontrol_packet.py) et [l’exemple minimal](examples/tilecontrol/minimal.py) programment les compteurs AIE2P et retournent les valeurs de registre via les flux de l’array. Le guide décrit le choix des événements, les identifiants de réponse, les synchronisations, les contrôles analytiques, l’étalonnage croisé cœur/MemTile et l’encadrement par l’horloge hôte `CLOCK_MONOTONIC_RAW`. Le mini-exemple vérifie cinq comptes d’événements connus sans poids de modèle.
-
-Sur le cœur (7,2), la fenêtre Wi couvre 604 955,5 cycles médians, dont 368 640 cycles d’émission de paquets matriciels, 129 674 cycles d’émission d’autres paquets et 106 641,5 cycles médians de stagnation groupée. Des mesures simultanées isolent les attentes mémoire et verrou. Les conflits de banques du module mémoire ont leur propre mesure. L’encadrement sur 20 Wi borne la fréquence moyenne du compteur dans cette fenêtre. La fréquence instantanée du Wi isolé et les coûts individuels du firmware restent inconnus. Le guide distingue les cycles du cœur, la vidange du Shim, les attentes de synchronisation, le retour HRX et les deux frontières de sortie hôte. [Méthodes et commandes TileControl](docs/tilecontrol-aie2p.md) · [Budget temporel](docs/budget-wi-aie2p.md)
-
-## Installer, exécuter et reproduire
-
-Suivre les [prérequis épinglés](PREREQUISITES.md) pour préparer les outils locaux, l’accès aux périphériques et les poids GGUF distribués séparément. Le [dossier de publication](docs/publication-v0.1.0-alpha.md) décrit le checkout propre, la reconstruction des PDI et les contrôles archivés. Après installation, exécuter depuis la racine du dépôt.
+Lancer le serveur natif compatible OpenAI. Il écoute sur `127.0.0.1` par défaut. **L’interface Web intégrée est indisponible dans v0.1.1-alpha.**
 
 ```bash
-bash scripts/audit.sh
-python3 -B scripts/check-accelerators.py npu
-bash scripts/native-chat.sh --reasoning-effort low
-bash scripts/baseline.sh cpu
-bash scripts/native-bench.sh mamba-fused 0 36
+llama-xdna2 serve --model olala:Q8_0 --backend hybrid --port 8080 --reasoning disabled
 ```
 
-Les deux dernières commandes lancent des bancs locaux. Pour reproduire les tableaux, suivre le [protocole HTTP](docs/comparaison-olala-qwen3-krackan.md). Sur un Krackan partagé, exécuter les mesures en série et utiliser le même verrou dans tous les checkouts. Cette commande reconstruit et exécute la sonde TileControl sans modèle avec l’environnement IRON épinglé.
+Dans un autre terminal :
 
 ```bash
-export TMPDIR="$PWD/.work/tmp" NPU_CACHE_HOME="$PWD/.work/npu-cache"
-mkdir -p "$TMPDIR" "$NPU_CACHE_HOME" .work/results
-sdk=.work/iron/bin/python
-lock=${OLALA_BENCH_LOCK:-"$PWD/.work/results/decode-state.lock"}
-"$sdk" -B examples/tilecontrol/minimal.py build .work/tilecontrol-minimal
-flock -w 120 "$lock" "$sdk" -B examples/tilecontrol/minimal.py run .work/tilecontrol-minimal
+curl --fail-with-body --no-buffer http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"olala:Q8_0","messages":[{"role":"user","content":"Quelle est la capitale de la France ?"}],"max_tokens":24,"stream":true}'
 ```
 
-## Feuille de route
+Dans une application compatible OpenAI sur la même machine, choisir **Chat Completions**, renseigner l’URL de base `http://127.0.0.1:8080/v1` et l’identifiant `olala:Q8_0`. La configuration locale ci-dessus fonctionne sans clé API. La liste des modèles est disponible via `GET /v1/models`. Pour poursuivre une conversation, le client renvoie les messages précédents dans `messages`. `"stream": true` délivre les réponses en SSE. La température et le budget de génération du serveur peuvent être réglés dans chaque requête. [Guide des interfaces](docs/interface-v0.1.1-alpha.md)
 
-- Évaluer Olala Q4 et Q5, puis la quantification mixte 4/5/8/16 bits.
-- Explorer la décompression locale sur AIE2P et réduire les transferts DDR.
-- Accélérer le décodage et généraliser le backend XDNA 2.
-- Étudier l’ordonnancement coordonné CPU/NPU/iGPU.
-- Viser plus de 30 TOPS utiles sur une projection isolée et étudier les pistes vers 35 TOPS utiles.
+### Banc court
 
-## Crédits et licences
+```bash
+llama-xdna2 bench --model olala:Q8_0 --backend hybrid
+```
 
-Le code propre au projet est sous [licence MIT](LICENSE). Les [notices tierces](THIRD_PARTY_NOTICES.md) recensent les conditions applicables aux dépendances et aux modèles. Merci aux contributeurs de llama.cpp et GGML, à OVHcloud pour Olala et son fork de llama.cpp, ainsi qu’aux contributeurs AMD et ROCm pour les outils et la documentation de programmation et d’instrumentation AIE2P. [llama.cpp](https://github.com/ggml-org/llama.cpp) · [Olala](https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B) · [FastFlow SDK](https://rocm.github.io/FastFlow-SDK/) · [Événements AMD AIE-ML v2](https://docs.amd.com/r/en-US/am027-versal-aie-ml-v2/AIE-ML-v2-Events) · [Instrumentation ROCm HRX](https://github.com/ROCm/hrx-system/blob/main/docs/reference/amd/xdna/observability.md#returning-counters-through-array-streams)
+`bench` traite un seul prompt, avec 8 tokens générés par défaut et un plafond configurable de 32. Il affiche les débits de préremplissage et de génération. En hybride, il vérifie qu’un dispatch XDNA 2 a été observé. Les résultats scientifiques reproductibles utilisent les protocoles du parcours chercheurs.
+
+### Mettre à jour ou désinstaller
+
+Pour mettre à jour ou réinstaller, reprendre la procédure d’installation avec l’archive et l’empreinte de confiance du lot choisi, au même préfixe. L’installateur active le nouveau moteur après vérification et conserve la génération précédente.
+
+```bash
+python3 install-llama-xdna2.py install --archive "$archive" --sha256 "$digest"
+```
+
+Pour retirer le moteur :
+
+```bash
+python3 install-llama-xdna2.py uninstall
+```
+
+Pour changer de préfixe, ajouter par exemple `--prefix "$HOME/opt/llama-xdna2"` à `install` et à `uninstall`. La commande se trouve alors dans `$HOME/opt/llama-xdna2/bin`. Les modèles restent sous `${XDG_DATA_HOME:-$HOME/.local/share}/llama-xdna2/models/`, indépendamment du préfixe et de la version des binaires.
+
+## 2. Développeurs
+
+Le parcours source utilise le dépôt Git, le fork de llama.cpp et le SDK de compilation épinglés. Configurer l’environnement depuis les [prérequis de construction](PREREQUISITES.md), puis suivre le [rapport du moteur portable](docs/moteur-portable-v0.1.1-alpha.md) pour reconstruire le CLI, le serveur et le greffon autour du même GGML.
+
+```bash
+bash scripts/build-portable-safe2.sh .work/rebuild-safe2
+```
+
+Les révisions, scripts, artefacts Safe2 et conditions de redistribution sont documentés dans le [rapport technique](docs/moteur-portable-v0.1.1-alpha.md) et les [notices tierces](THIRD_PARTY_NOTICES.md). Le code du projet relève de la [licence MIT](LICENSE).
+
+## 3. Chercheurs
+
+- [Protocoles et commandes de reproduction](docs/protocoles-experimentaux.md) · [Méthodologie des bancs natifs](docs/methodologie-bancs-natifs.md) · [Résultats et profils](STATUS.md)
+- [Guide TileControl avec mini-exemple et oracle](docs/tilecontrol-aie2p.md) · [Budget scientifique Wi et frontières de mesure](docs/budget-wi-aie2p.md)
+- [Archive du précédent README bilingue](docs/history/README-before-user-guide.md) · [Dossier scientifique v0.1.0-alpha](docs/v0.1.0-alpha.md) · [Comparaison historique Olala/Qwen3](docs/comparaison-olala-qwen3-krackan.md)
+
+Les dossiers de recherche réunissent les tableaux, graphiques et données de mesure historiques, avec les périmètres et limites de chaque protocole.
+
+[README public v0.1.0-alpha et résultats scientifiques](docs/history/readme-public-v0.1.0-alpha.fr.md) · [Graphique de débit](docs/krackan-performance.svg) · [Graphique énergétique](docs/krackan-energy.svg)

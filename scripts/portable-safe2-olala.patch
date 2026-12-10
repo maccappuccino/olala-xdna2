@@ -1,0 +1,134 @@
+diff --git a/src/models/olala.cpp b/src/models/olala.cpp
+index a48c040..d3b0b3b 100644
+--- a/src/models/olala.cpp
++++ b/src/models/olala.cpp
+@@ -1,3 +1,4 @@
++#include "projection_ipc.hpp"
+ #include "models.h"
+ #include "llama-memory-recurrent.h"
+ #include "llama-kv-cache.h"
+@@ -1119,6 +1120,7 @@ struct olala_m_kernel_userdata {
+     // raw bf16 projection weights for the decode mega-kernel
+     const ggml_tensor * w_in = nullptr;
+     const ggml_tensor * w_wo = nullptr;
++    int native_decode_layer = -1;
+ };
+ 
+ // ---- Decode MIMO mega-kernel ----
+@@ -1663,6 +1665,14 @@ static void olala_mamba3_mimo_kernel(ggml_tensor * dst, int ith, int nth, void *
+     const int64_t H    = ud->H;
+     const int64_t D_v  = ud->D_v;
+     const int64_t L    = pdyn->ne[1];
++    const bool native_decode = ud->native_decode_layer >= 0;
++    if (native_decode) {
++        if (ith != 0) {
++            return;
++        }
++        nth = 1;
++    }
++    static thread_local olala_xdna2::DecodeHead native_heads[48];
+ 
+     const int64_t num_angles = pdyn->ne[0] - 2 * R * D_qk; // num_rope_angles (= 32 in Olala 7A1B)
+     const int64_t per_head   = 2 * D_v + 3;
+@@ -2096,6 +2106,22 @@ static void olala_mamba3_mimo_kernel(ggml_tensor * dst, int ith, int nth, void *
+             float * K_st = inplace ? row_seq + off_K_glob + h * R * D_qk : K_state.data() + ul * R * D_qk;
+             float * V_st = inplace ? row_seq + off_V_glob + h * R * D_v  : V_state.data() + ul * R * Dv_sl;
+             float * st   = inplace ? row_seq + h * D_v * D_qk            : ssm_state.data() + ul * Dv_sl * D_qk;
++            if (native_decode) {
++                GGML_ASSERT(TB == 1 && S == 1 && inplace && H == 48 && R == 4 && D_qk == 128 && D_v == 64);
++                auto & head = native_heads[h];
++                head.state = st;
++                head.previous_key = K_st;
++                head.previous_value = V_st;
++                head.output = ypv[0];
++                head.alpha = alpha_g[0];
++                head.beta = beta_g[0];
++                head.gamma = gamma_g[0];
++                std::memcpy(head.key, kpv[0], sizeof(head.key));
++                std::memcpy(head.query, qpv[0], sizeof(head.query));
++                std::memcpy(head.value, vpv[0], sizeof(head.value));
++                std::memcpy(head.output_weight, zpv[0], sizeof(head.output_weight));
++                continue;
++            }
+             olala_step_v2_dispatch(st, K_st, V_st, kpv, qpv, vpv, zpv,
+                                     ypv, alpha_g, beta_g, gamma_g,
+                                     R, TB, D_qk, Dv_sl);
+@@ -2106,6 +2132,11 @@ static void olala_mamba3_mimo_kernel(ggml_tensor * dst, int ith, int nth, void *
+         }
+     }
+ 
++        if (native_decode) {
++            const auto position = *static_cast<const int32_t *>(dst->src[5]->data);
++            olala_xdna2::decode_state(ud->native_decode_layer, position, row_seq, native_heads);
++        }
++
+         // Per-seq state writeback. Each unit writes only its own row slice;
+         // the head-wide K/angle sections (duplicated across slices) are
+         // written by slice 0 only.
+@@ -3018,9 +3049,12 @@ static ggml_tensor * build_olala_m_mixer_real(
+                              layer.wo->type == GGML_TYPE_BF16;
+ 
+     // 1) Static projection: ssm_in @ cur → (H · (2·D_v + 3), L).
++    auto * proj_joint = olala_layer_cpu ? olala_xdna2::mamba_joint(ctx, layer.ssm_in, layer.ssm_in_dyn, cur, il) : nullptr;
+     ggml_tensor * proj_static = nullptr;
+     if (!mega_decode) {
+-        proj_static = ggml_mul_mat(ctx, layer.ssm_in, cur);
++        proj_static = proj_joint ? ggml_view_2d(ctx, proj_joint, layer.ssm_in->ne[1], n_tokens,
++            layer.ssm_in->ne[1] * sizeof(float), 0) :
++            olala_xdna2::mamba_projection(ctx, layer.ssm_in, cur, il);
+         ggml_set_name(proj_static, "m_in_proj");
+     }
+     const int64_t per_head_size = 2 * D_v + 3;
+@@ -3047,7 +3081,9 @@ static ggml_tensor * build_olala_m_mixer_real(
+ 
+     // 2) Dynamic projection: ssm_in_dyn @ cur → (2·R·G·D_qk + num_angles, L),
+     //    laid out as [B(R·G·D_qk) | C(R·G·D_qk) | angle(num_angles)] along ne[0].
+-    ggml_tensor * proj_dyn = ggml_mul_mat(ctx, layer.ssm_in_dyn, cur);
++    ggml_tensor * proj_dyn = proj_joint ? ggml_view_2d(ctx, proj_joint, layer.ssm_in_dyn->ne[1], n_tokens,
++        layer.ssm_in_dyn->ne[1] * sizeof(float), layer.ssm_in->ne[1] * n_tokens * sizeof(float)) :
++        olala_xdna2::mamba_projection(ctx, layer.ssm_in_dyn, cur, il);
+     ggml_set_name(proj_dyn, "m_proj_dyn");
+     const int64_t BC_size = R * G * D_qk;
+     ggml_tensor * B_flat = ggml_view_2d(ctx, proj_dyn, BC_size, n_tokens,
+@@ -3204,7 +3240,9 @@ static ggml_tensor * build_olala_m_mixer_real(
+         *c_bias = f32c(bias); *c_mxz = f32c(mxz); *c_norms = f32c(norms); *c_misc = f32c(misc);
+     };
+     static const bool cpu_custom_m = olala_env_on("OLALA_CPU_CUSTOM_M");
+-    if (state_inplace && !cpu_custom_m && !mega_decode) {
++    const bool native_decode = state_inplace && n_tokens == 1 && ubatch.n_seqs == 1 &&
++            H_ssm == 48 && R == 4 && D_qk == 128 && D_v == 64 && il < olala_xdna2::decode_layers();
++    if (state_inplace && !cpu_custom_m && !mega_decode && !native_decode) {
+         // CPU default: GGML_OP_MAMBA3_MIMO in-place mode - reads each sequence's
+         // source row of the cache and updates its destination row in place
+         GGML_ASSERT((int64_t) ubatch.n_seqs * (int64_t) ubatch.n_seq_tokens == n_tokens);
+@@ -3358,7 +3396,8 @@ static ggml_tensor * build_olala_m_mixer_real(
+                 hparams.n_embd_s(), gctx.ubatch.n_seqs,
+                 ssm_states_all->nb[1],
+                 kv_head * row_size);
+-        ggml_tensor * args[5] = { proj_dyn, proj_static, state_inplace ? rs_states : rs_view, state_dst, rs_ids };
++        ggml_tensor * args[6] = { proj_dyn, proj_static, state_inplace ? rs_states : rs_view,
++                                 state_dst, rs_ids, native_decode ? gctx.build_inp_pos() : nullptr };
+         // Heap-allocated so the userdata pointer outlives graph build. ggml runs
+         // the kernel during graph execution, by which time the local stack would
+         // be gone.
+@@ -3372,9 +3411,10 @@ static ggml_tensor * build_olala_m_mixer_real(
+         ud->layer = &layer;
+         ud->w = layer.ssm_b_bias->data ? olala_get_packed_weights(layer, D_qk, D_v, R, H_ssm) : nullptr;
+         ud->w_in = nullptr; ud->w_wo = nullptr;
++        ud->native_decode_layer = native_decode ? il : -1;
+         y = ggml_custom_4d(ctx, GGML_TYPE_F32,
+                            D_v, H_ssm, n_tokens, 1,
+-                           args, state_inplace ? 5 : 4,
++                           args, native_decode ? 6 : state_inplace ? 5 : 4,
+                            olala_mamba3_mimo_kernel,
+                            /*n_tasks=*/ GGML_N_TASKS_MAX,
+                            /*userdata=*/ ud);
+@@ -3972,7 +4012,7 @@ llama_model_olala::graph::graph(const llama_model & model, const llm_graph_param
+             cb(routed, "moe_routed_pre_up", il);
+ 
+             // moe_latent_size → n_embd back up.
+-            routed = ggml_mul_mat(ctx0, model.layers[il].ffn_latent_up, routed);
++            routed = olala_xdna2::latent_up(ctx0, model.layers[il].ffn_latent_up, routed, il);
+             cb(routed, "moe_routed", il);
+ 
+             // Dense shared expert: n_embd → ff_shexp → ReLU² → n_embd, no gate.

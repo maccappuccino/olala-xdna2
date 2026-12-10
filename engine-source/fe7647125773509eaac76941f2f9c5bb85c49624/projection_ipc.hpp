@@ -1,0 +1,200 @@
+#pragma once
+
+#include "ggml.h"
+#include "decode_state_abi.hpp"
+
+#include <cerrno>
+#include <cstdint>
+#include <cstdlib>
+#include <dlfcn.h>
+#include <limits>
+#include <sys/socket.h>
+
+namespace olala_xdna2 {
+
+inline int decode_layers() {
+    const char * value = std::getenv("OLALA_XDNA2_DECODE_LAYERS");
+    if (!value) {
+        return 0;
+    }
+    char * end = nullptr;
+    const long layers = std::strtol(value, &end, 10);
+    if (end == value || *end != '\0' || layers < 1 || layers > 36) {
+        GGML_ABORT("OLALA_XDNA2_DECODE_LAYERS must be between 1 and 36");
+    }
+    return static_cast<int>(layers);
+}
+
+inline void decode_state(int layer, std::int64_t position, const void * identity, DecodeHead * heads) {
+    static const char * directory = std::getenv("OLALA_XDNA2_DECODE_PROGRAMS");
+    static const auto run = [] {
+        const char * path = std::getenv("OLALA_XDNA2_NATIVE_LIBRARY");
+        if (!path || !directory) {
+            GGML_ABORT("set the native HRX plugin and decode-program paths");
+        }
+        void * handle = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+        if (!handle) {
+            GGML_ABORT("loading native HRX plugin: %s", dlerror());
+        }
+        auto function = reinterpret_cast<DecodeStep>(dlsym(handle, "olala_native_decode_state"));
+        if (!function) {
+            GGML_ABORT("loading native HRX recurrence entry point: %s", dlerror());
+        }
+        return function;
+    }();
+    if (run(directory, layer, position, identity, heads)) {
+        GGML_ABORT("native XDNA 2 recurrence failed");
+    }
+}
+
+inline int native_layers() {
+    const char * value = std::getenv("OLALA_XDNA2_NATIVE_LAYERS");
+    if (!value) {
+        return 0;
+    }
+    char * end = nullptr;
+    const long layers = std::strtol(value, &end, 10);
+    if (end == value || *end != '\0' || layers < 1 || layers > 36) {
+        GGML_ABORT("OLALA_XDNA2_NATIVE_LAYERS must be between 1 and 36");
+    }
+    return static_cast<int>(layers);
+}
+
+inline void native_project(ggml_tensor * dst, int thread, int, void * layer) {
+    if (thread != 0) {
+        return;
+    }
+    using Function = int (*)(const char *, const ggml_tensor *, const ggml_tensor *,
+                             const float *, float *, size_t, size_t);
+    static const char * directory = std::getenv("OLALA_XDNA2_NATIVE_PROGRAMS");
+    static const auto project = [] {
+        const char * path = std::getenv("OLALA_XDNA2_NATIVE_LIBRARY");
+        if (!path || !directory) {
+            GGML_ABORT("set the native HRX plugin and program paths");
+        }
+        void * handle = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+        if (!handle) {
+            GGML_ABORT("loading native HRX plugin: %s", dlerror());
+        }
+        auto function = reinterpret_cast<Function>(dlsym(handle, "olala_native_project_v2"));
+        if (!function) {
+            GGML_ABORT("loading native HRX entry point: %s", dlerror());
+        }
+        return function;
+    }();
+    if (project(directory, dst->src[1], dst->src[2],
+                static_cast<const float *>(dst->src[0]->data), static_cast<float *>(dst->data),
+                ggml_nrows(dst), reinterpret_cast<std::uintptr_t>(layer))) {
+        GGML_ABORT("native XDNA 2 projection failed");
+    }
+}
+
+inline ggml_tensor * mamba_joint(ggml_context * ctx, ggml_tensor * first, ggml_tensor * second,
+                                ggml_tensor * activation, int layer) {
+    const auto tokens = ggml_nrows(activation);
+    const bool supported = std::getenv("OLALA_XDNA2_NATIVE_ADAPTIVE")
+        ? tokens >= 96 && tokens <= 512
+        : tokens == 128 || tokens == 512;
+    if (!std::getenv("OLALA_XDNA2_NATIVE_MAMBA_FUSED") || layer >= native_layers() ||
+        !supported || activation->ne[0] != 1536 ||
+        activation->type != GGML_TYPE_F32 || !ggml_is_contiguous(activation) ||
+        first->type != GGML_TYPE_Q8_0 || second->type != GGML_TYPE_Q8_0 ||
+        first->ne[0] != 1536 || second->ne[0] != 1536 ||
+        first->ne[1] != 6288 || second->ne[1] != 1056 ||
+        !ggml_is_contiguous(first) || !ggml_is_contiguous(second)) {
+        return nullptr;
+    }
+    ggml_tensor * inputs[] = { activation, first, second };
+    return ggml_custom_4d(ctx, GGML_TYPE_F32, 7344, tokens, 1, 1, inputs, 3, native_project, 1,
+                          reinterpret_cast<void *>(static_cast<std::uintptr_t>(layer)));
+}
+
+inline ggml_tensor * native_node(ggml_context * ctx, ggml_tensor * weights,
+                                 ggml_tensor * activation, int layer) {
+    ggml_tensor * inputs[] = { activation, weights };
+    return ggml_custom_4d(ctx, GGML_TYPE_F32, weights->ne[1], activation->ne[1],
+                          activation->ne[2], activation->ne[3], inputs, 2, native_project, 1,
+                          reinterpret_cast<void *>(static_cast<std::uintptr_t>(layer)));
+}
+
+inline ggml_tensor * mamba_projection(ggml_context * ctx, ggml_tensor * weights,
+                                      ggml_tensor * activation, int layer) {
+    const auto tokens = ggml_nrows(activation);
+    if (std::getenv("OLALA_XDNA2_NATIVE_MAMBA") && layer < native_layers() &&
+        (tokens == 128 || tokens == 512) &&
+        weights->type == GGML_TYPE_Q8_0 && weights->ne[0] == 1536 &&
+        (weights->ne[1] == 6288 || weights->ne[1] == 1056) &&
+        activation->type == GGML_TYPE_F32 && activation->ne[0] == 1536 &&
+        ggml_is_contiguous(weights) && ggml_is_contiguous(activation)) {
+        return native_node(ctx, weights, activation, layer);
+    }
+    return ggml_mul_mat(ctx, weights, activation);
+}
+
+inline int projection_fd() {
+    const char * value = std::getenv("OLALA_XDNA2_PROJECTION_V2_FD");
+    if (!value) {
+        return -1;
+    }
+    char * end = nullptr;
+    const long fd = std::strtol(value, &end, 10);
+    if (end == value || *end != '\0' || fd < 3 || fd > std::numeric_limits<int>::max()) {
+        GGML_ABORT("invalid OLALA_XDNA2_PROJECTION_V2_FD");
+    }
+    return static_cast<int>(fd);
+}
+
+inline void transfer(int fd, void * data, size_t remaining, bool send_data) {
+    auto * bytes = static_cast<char *>(data);
+    while (remaining > 0) {
+        const auto count = send_data ? ::send(fd, bytes, remaining, MSG_NOSIGNAL)
+                                     : ::recv(fd, bytes, remaining, 0);
+        if (count < 0 && errno == EINTR) {
+            continue;
+        }
+        if (count <= 0) {
+            GGML_ABORT("Olala XDNA2 projection transport failed");
+        }
+        bytes += count;
+        remaining -= count;
+    }
+}
+
+inline void project(ggml_tensor * dst, int thread, int, void *) {
+    // The CPU backend calls custom operations from every graph worker.
+    if (thread != 0) {
+        return;
+    }
+    const int fd = projection_fd();
+    auto tokens = static_cast<std::uint32_t>(ggml_nrows(dst));
+    transfer(fd, &tokens, sizeof(tokens), true);
+    transfer(fd, dst->src[0]->data, tokens * 384 * sizeof(float), true);
+    transfer(fd, dst->data, tokens * 1536 * sizeof(float), false);
+}
+
+inline ggml_tensor * latent_up(ggml_context * ctx, ggml_tensor * weights,
+                              ggml_tensor * activation, int layer) {
+    const auto tokens = ggml_nrows(activation);
+    const bool prefill = std::getenv("OLALA_XDNA2_PREFILL_ONLY") != nullptr;
+    const bool supported = prefill ? tokens == 128 || tokens == 512 : tokens == 1;
+    if (supported && weights->type == GGML_TYPE_BF16 &&
+        weights->ne[0] == 384 && weights->ne[1] == 1536 &&
+        activation->type == GGML_TYPE_F32 && activation->ne[0] == 384 &&
+        ggml_is_contiguous(activation)) {
+        const bool mamba = std::getenv("OLALA_XDNA2_NATIVE_MAMBA") ||
+                           std::getenv("OLALA_XDNA2_NATIVE_MAMBA_FUSED");
+        const bool extra_prefill = prefill && std::getenv("OLALA_XDNA2_NATIVE_LATENT_PREFILL");
+        if (layer < native_layers() && (!mamba || extra_prefill) &&
+            ggml_is_contiguous(weights)) {
+            return native_node(ctx, weights, activation, layer);
+        }
+        if (layer == 0 && projection_fd() >= 0) {
+            ggml_tensor * inputs[] = { activation };
+            return ggml_custom_4d(ctx, GGML_TYPE_F32, 1536, activation->ne[1],
+                                  activation->ne[2], activation->ne[3], inputs, 1, project, 1, nullptr);
+        }
+    }
+    return ggml_mul_mat(ctx, weights, activation);
+}
+
+} // namespace olala_xdna2
