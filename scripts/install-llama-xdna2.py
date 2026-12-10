@@ -18,8 +18,11 @@ import tempfile
 import uuid
 
 NAME = "llama-xdna2"
-VERSION = "v0.1.1-alpha"
-BUNDLE = "olala-xdna2-0.1.1-alpha-linux-x86_64-krackan"
+VERSION = "v0.1.2-alpha"
+BUNDLE = "olala-xdna2-0.1.2-alpha-linux-x86_64-krackan"
+GENERIC_BUNDLE = "olala-xdna2-0.1.2-alpha-linux-x86_64-generic"
+GENERIC_MARKER = Path("share/llama-xdna2/linux-x86_64-generic")
+BUNDLES = (BUNDLE, GENERIC_BUNDLE)
 KERNEL = "7.0.0-48-generic"
 FIRMWARE = "1.1.2.64"
 LOADER = Path("/lib64/ld-linux-x86-64.so.2")
@@ -44,7 +47,40 @@ def read_value(path):
         return ""
 
 
+def generic_bundle(release):
+    return (release / GENERIC_MARKER).is_file()
+
+
+def glibc_issue(required):
+    try:
+        version = os.confstr("CS_GNU_LIBC_VERSION") or ""
+    except (OSError, ValueError):
+        version = ""
+    match = re.fullmatch(r"glibc (\d+)\.(\d+)(?:\.\d+)?", version)
+    if not match or tuple(map(int, match.groups())) < required:
+        minimum = ".".join(map(str, required))
+        return f"glibc {minimum} or newer required (found {version or 'unknown'})"
+    return None
+
+
+def generic_cpu_issues(release):
+    issues = []
+    if platform.system() != "Linux" or platform.machine() != "x86_64":
+        issues.append("Linux x86_64 required")
+    if problem := glibc_issue((2, 39)):
+        issues.append(problem)
+    if not LOADER.is_file():
+        issues.append(f"missing ELF loader {LOADER}")
+    if not issues:
+        for relative in ("bin/llama-cli", "bin/llama-server", "bin/libggml-cpu-x64.so"):
+            if problem := loader_issue(release / relative):
+                issues.append(problem)
+    return issues
+
+
 def cpu_issues(release):
+    if generic_bundle(release):
+        return generic_cpu_issues(release)
     issues = []
     found_cpu = False
     for block in read_value(Path("/proc/cpuinfo")).split("\n\n"):
@@ -62,12 +98,8 @@ def cpu_issues(release):
             break
     if platform.system() != "Linux" or platform.machine() != "x86_64" or not found_cpu:
         issues.append("Linux x86_64 CPU information unavailable")
-    try:
-        glibc = os.confstr("CS_GNU_LIBC_VERSION") or ""
-    except (OSError, ValueError):
-        glibc = ""
-    if not glibc.startswith("glibc ") or tuple(map(int, glibc.split()[1].split("."))) < (2, 43):
-        issues.append(f"glibc 2.43 or newer required (found {glibc or 'unknown'})")
+    if problem := glibc_issue((2, 43)):
+        issues.append(problem)
     if not LOADER.is_file():
         issues.append(f"missing ELF loader {LOADER}")
     for command in ("bash", "realpath"):
@@ -93,6 +125,8 @@ def loader_issue(path):
 
 
 def npu_issues(release):
+    if generic_bundle(release):
+        return ["this Linux x86_64 generic distribution provides only the CPU backend"]
     issues = []
     if platform.release() != KERNEL:
         issues.append(f"kernel {platform.release()} outside the qualified version {KERNEL}")
@@ -148,7 +182,33 @@ def report_platform():
         print("Host distribution outside qualification (Ubuntu 26.04 x86_64).", flush=True)
 
 
+def doctor_generic(release):
+    issues = generic_cpu_issues(release)
+    backend = None
+    if not issues:
+        env = {key: value for key, value in os.environ.items()
+               if not key.startswith(("LD_", "LLAMA_ARG_", "OLALA_")) and key != "GGML_BACKEND_PATH"}
+        try:
+            result = subprocess.run([release / "bin/llama-cli", "--log-verbosity", "4", "--list-devices"], env=env,
+                                    capture_output=True, text=True, timeout=15)
+            matches = re.findall(r"loaded CPU backend from .*?/(libggml-cpu-[a-zA-Z0-9_-]+\.so)",
+                                 result.stderr + result.stdout)
+            if result.returncode or not matches:
+                issues.append("GGML could not load a CPU backend: " +
+                              (result.stderr.strip() or result.stdout.strip() or f"exit {result.returncode}"))
+            else:
+                backend = matches[-1]
+        except (OSError, subprocess.TimeoutExpired) as error:
+            issues.append(f"GGML CPU backend probe failed: {error}")
+    print("Distribution: linux-x86_64-generic")
+    report("CPU", issues, f"available (GGML selected {backend})")
+    report("NPU", npu_issues(release), "available")
+    return 1 if issues else 0
+
+
 def doctor(release):
+    if generic_bundle(release):
+        return doctor_generic(release)
     report_platform()
     cpu = cpu_issues(release)
     npu = npu_issues(release)
@@ -204,12 +264,15 @@ def unpack(snapshot, destination):
         members = {}
         for member in archive:
             path = PurePosixPath(member.name)
-            if path.parts[:1] != (BUNDLE,) or ".." in path.parts or path in members:
+            if not path.parts or path.parts[0] not in BUNDLES or ".." in path.parts or path in members:
                 raise InstallError(f"unsafe or duplicate archive path: {member.name}")
             if not (member.isdir() or member.isfile() or member.issym()):
                 raise InstallError(f"unsupported archive entry: {member.name}")
             members[path] = member
-        root = PurePosixPath(BUNDLE)
+        roots = {path.parts[0] for path in members}
+        if len(roots) != 1:
+            raise InstallError("the archive must contain exactly one distribution")
+        root = PurePosixPath(roots.pop())
         if root not in members or not members[root].isdir():
             raise InstallError("missing archive root directory")
         for path, member in members.items():
@@ -235,6 +298,8 @@ def unpack(snapshot, destination):
                     shutil.copyfileobj(source, target)
                 output.chmod(0o755 if member.mode & 0o111 else 0o644)
 
+    if generic_bundle(destination) != (root.name == GENERIC_BUNDLE):
+        raise InstallError("archive root and distribution marker disagree")
     manifest = destination / "SHA256SUMS"
     expected = parse_sums(manifest.read_text())
     actual = {file.relative_to(destination).as_posix(): file for file in destination.rglob("*")
@@ -302,7 +367,6 @@ def change_installation(args):
             if not RELEASE_NAME.fullmatch(active_name) or not managed_release(active):
                 raise InstallError(f"invalid managed release: {current}")
         if installing:
-            report_platform()
             activate(args, digest, store, current, active, launcher, expected_link)
         else:
             launcher.unlink(missing_ok=True)
@@ -332,6 +396,10 @@ def activate(args, digest, store, current, active, launcher, expected_link):
         package = stage / "package"
         package.mkdir()
         unpack(snapshot, package)
+        if generic_bundle(package):
+            print("Distribution: linux-x86_64-generic")
+        else:
+            report_platform()
         cpu = cpu_issues(package)
         report("CPU", cpu, "available")
         if cpu:
@@ -368,7 +436,7 @@ def activate(args, digest, store, current, active, launcher, expected_link):
 def main():
     if Path(sys.argv[0]).name == NAME:
         release = Path(__file__).resolve().parent.parent
-        parser = argparse.ArgumentParser(prog=NAME, description="GGUF engine for AMD XDNA 2")
+        parser = argparse.ArgumentParser(prog=NAME, description="Local GGUF inference engine")
         parser.add_argument("--version", action="version", version=f"{NAME} {VERSION}")
         commands = parser.add_subparsers(dest="command", required=True)
         commands.add_parser("doctor", help="check CPU and NPU availability")
@@ -389,7 +457,7 @@ def main():
             catalog = package / "catalog.json"
             if args.command == "model":
                 return models.run(args, catalog)
-            return ui.run(args, release, catalog, cpu_issues, npu_issues)
+            return ui.run(args, release, catalog, cpu_issues, npu_issues, generic=generic_bundle(release))
         except KeyboardInterrupt:
             print(f"{NAME}: interrupted", file=sys.stderr)
             return 130

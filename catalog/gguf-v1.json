@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "engine": "v0.1.1-alpha",
+  "engine": "v0.1.2-alpha",
   "models": [
     {
       "id": "olala:Q8_0",
@@ -22,9 +22,16 @@
         "cpu": "validated",
         "hybrid": "validated"
       },
-      "evidence": "docs/moteur-portable-v0.1.1-alpha.md#contr\u00f4les-fonctionnels",
+      "evidence": "docs/validation-attention-v0.1.2-alpha.md",
       "recommended": true,
-      "note": "Safe2 on Krackan. CPU and hybrid verified with the portable v0.1.1-alpha engine."
+      "note": "Recommended Olala GGUF. Safe2 is the default hybrid profile on Krackan.",
+      "npu_profiles": [
+        {
+          "id": "safe2",
+          "evidence": "docs/validation-attention-v0.1.2-alpha.md"
+        }
+      ],
+      "generic_cpu_evidence": "docs/validation-cpu-generic-v0.1.2-alpha.md"
     },
     {
       "id": "olala:BF16",
@@ -41,11 +48,28 @@
       "filename": "Olala-v1.0-mini-7A1B-bf16.gguf",
       "sha256": "b266da8e292fb502b161ef0af413242f40c3d5736ebbcb5153fbf9c16bef5747",
       "url": "https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF/resolve/f0bade9a063e59c30c6418b1f1e38700a93fc6c9/Olala-v1.0-mini-7A1B-bf16.gguf",
-      "status": "experimental",
+      "status": "validated",
       "compatibility": {
-        "cpu": "unverified",
-        "hybrid": "unverified"
-      }
+        "cpu": "validated",
+        "hybrid": "validated"
+      },
+      "evidence": "docs/validation-bf16-resident-v0.1.2-alpha.md",
+      "note": "Hybrid requires --npu-profile bf16-highest, bf16-medium or bf16-resident. The resident worker requires NumPy and ml_dtypes. Validated on Krackan.",
+      "npu_profiles": [
+        {
+          "id": "bf16-highest",
+          "evidence": "docs/validation-bf16-highest-v0.1.2-alpha.md"
+        },
+        {
+          "id": "bf16-medium",
+          "evidence": "docs/validation-bf16-medium-v0.1.2-alpha.md"
+        },
+        {
+          "id": "bf16-resident",
+          "evidence": "docs/validation-bf16-resident-v0.1.2-alpha.md"
+        }
+      ],
+      "generic_cpu_evidence": "docs/validation-cpu-generic-v0.1.2-alpha.md"
     },
     {
       "id": "olala:Q5_K_M",
@@ -101,16 +125,24 @@
       "gguf_source": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF",
       "revision": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
       "license": "apache-2.0",
-      "license_url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/main/LICENSE",
+      "license_url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/blob/90862c4b9d2787eaed51d12237eafdfe7c5f6077/LICENSE",
       "filename": "Qwen3-1.7B-Q8_0.gguf",
       "sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
       "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf",
-      "status": "experimental",
+      "status": "validated",
       "compatibility": {
-        "cpu": "unverified",
-        "hybrid": "unsupported"
+        "cpu": "validated",
+        "hybrid": "validated"
       },
-      "note": "The research hybrid prototype is separate from the portable Safe2 engine."
+      "note": "Hybrid requires --npu-profile qwen3-qo. Q/O prefill only, exact M512 on Krackan.",
+      "evidence": "docs/validation-attention-v0.1.2-alpha.md",
+      "npu_profiles": [
+        {
+          "id": "qwen3-qo",
+          "evidence": "docs/validation-attention-v0.1.2-alpha.md"
+        }
+      ],
+      "generic_cpu_evidence": "docs/validation-cpu-generic-v0.1.2-alpha.md"
     },
     {
       "id": "falcon-h1r:7b-Q8_0",
@@ -131,7 +163,8 @@
       "compatibility": {
         "cpu": "unverified",
         "hybrid": "unsupported"
-      }
+      },
+      "note": "Historical research results are available. The portable bundles have no qualification for this variant."
     },
     {
       "id": "falcon-h1r:7b-Q4_K_M",
@@ -174,7 +207,36 @@
         "cpu": "unverified",
         "hybrid": "unsupported"
       },
-      "note": "Text weights converted by ggml-org. Vision projector is separate."
+      "note": "Separate 3B text GGUF converted by ggml-org. Qualification of the official 8B text GGUF applies only to the 8B entry."
+    },
+    {
+      "id": "ministral-3:8b-Q8_0",
+      "architecture": "mistral3",
+      "parameters": 8489553920,
+      "parameters_basis": "GGUF tensor elements indexed by the Hub",
+      "quantization": "Q8_0",
+      "bytes": 9029392800,
+      "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+      "gguf_source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+      "revision": "0102285ad796bd99af90f58de616092e5630e970",
+      "license": "apache-2.0",
+      "license_url": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/tree/0102285ad796bd99af90f58de616092e5630e970",
+      "filename": "Ministral-3-8B-Instruct-2512-Q8_0.gguf",
+      "sha256": "bd0ca58473b64618df4d08c1410cc25c910ca84e647833ebaf099e0fc0523b45",
+      "url": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/resolve/0102285ad796bd99af90f58de616092e5630e970/Ministral-3-8B-Instruct-2512-Q8_0.gguf",
+      "status": "validated",
+      "compatibility": {
+        "cpu": "validated",
+        "hybrid": "validated"
+      },
+      "evidence": "docs/validation-attention-v0.1.2-alpha.md",
+      "note": "Official 8B Instruct text GGUF. Hybrid requires --npu-profile ministral8b-qo, exact M512 on Krackan.",
+      "npu_profiles": [
+        {
+          "id": "ministral8b-qo",
+          "evidence": "docs/validation-attention-v0.1.2-alpha.md"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,44 @@
+--- a/native_hrx.cpp
++++ b/native_hrx.cpp
+@@ -476,6 +476,12 @@
+         }
+         std::memset(input_data + tokens * input_size, 0,
+             (capacity - tokens) * input_size * sizeof(ggml_bf16_t));
++        // Publish the first cache line before AIE writes C, as in the
++        // archived Qwen and Ministral HRX controls.
++        if (std::strncmp(name, "qwen-", 5) == 0 || std::strncmp(name, "ministral-", 10) == 0) {
++            std::memset(output.mapping, 0, 64);
++            output.flush(64);
++        }
+         input.flush(a.length);
+         mark(0);
+         const std::array bindings = tokens == 1
+@@ -544,6 +550,28 @@
+     const float * activation, float * destination, size_t tokens, size_t layer) {
+     try {
+         auto & runtime = runtime_instance();
++        if (const char * model = std::getenv("OLALA_XDNA2_ATTN_PREFILL");
++            model && !second && tokens == 512 && weight->type == GGML_TYPE_Q8_0) {
++            const char * kind = std::strchr(weight->name, '.');
++            kind = kind ? std::strchr(kind + 1, '.') : nullptr;
++            const bool query = kind && std::strcmp(kind, ".attn_q.weight") == 0;
++            const bool out = kind && std::strcmp(kind, ".attn_output.weight") == 0;
++            if ((query || out) && std::strcmp(model, "qwen3") == 0 && layer < 28 &&
++                weight->ne[0] == 2048 && weight->ne[1] == 2048) {
++                static Projection q(runtime, "qwen-q", 2048, 2048, 2048);
++                static Projection o(runtime, "qwen-o", 2048, 2048, 2048);
++                (query ? q : o).run(directory, weight, second, activation, destination, tokens, layer);
++                return 0;
++            }
++            if ((query || out) && std::strcmp(model, "ministral") == 0 && layer < 34 &&
++                weight->ne[0] == 4096 && weight->ne[1] == 4096) {
++                static Projection q(runtime, "ministral-q", 4096, 4096, 4096);
++                static Projection o(runtime, "ministral-o", 4096, 4096, 4096);
++                (query ? q : o).run(directory, weight, second, activation, destination, tokens, layer);
++                return 0;
++            }
++            throw std::runtime_error("unsupported attention projection tensor");
++        }
+         static Projection latent(runtime, "latent", 384, 1536, 1536);
+         static Projection mamba_static(runtime, "mamba-static", 1536, 6288, 6400);
+         static Projection mamba_dynamic(runtime, "mamba-dynamic", 1536, 1056, 1152);

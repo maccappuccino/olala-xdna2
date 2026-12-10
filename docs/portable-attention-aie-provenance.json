@@ -1,0 +1,510 @@
+{
+  "sdk": "0.1.0",
+  "mlir_aie": "e5a3fa14879d2049295e2baff02fcc6a82697e73",
+  "iron": "b7e8ea91eaad163c01fbc93e9253eb66163d4fce",
+  "peano": "4f5df13df8199bc73bd955e0ef9e966303f8f23a",
+  "programs": {
+    "qwen": {
+      "xclbin": {
+        "name": "qwen-q-512.xclbin",
+        "sha256": "72763d16f97d976b193ff6afb656184e0b41dde5e72eed709796c0d624b323c3",
+        "size": 120133
+      },
+      "aliases": [
+        "qwen-o-512.xclbin",
+        "qwen-o-512.txn"
+      ],
+      "transaction": {
+        "name": "qwen-q-512.txn",
+        "sha256": "c6403f1968774e5ba10ac0e2a8df7549a610e1c2fa2968c23d8828fedd840378",
+        "size": 6512
+      },
+      "pdi": {
+        "name": "main.pdi",
+        "sha256": "37f2e20afdb28fc195ea03ba04cd6949d641450b2aa4692f939be2d8a2a2e1dc",
+        "size": 113680
+      },
+      "pdi_rebuilt_exact": true,
+      "cdos": [
+        {
+          "name": "main_aie_cdo_elfs.bin",
+          "sha256": "53f9c9eb37c95dcc63eae5f062d9f46e4cc17b4cd66dfae7336f7b6f36d64272",
+          "size": 74768
+        },
+        {
+          "name": "main_aie_cdo_enable.bin",
+          "sha256": "2ee1a5e6613d692dff7434fcc3a964cc817aa00c795aadc756f875a0d9920a8c",
+          "size": 664
+        },
+        {
+          "name": "main_aie_cdo_init.bin",
+          "sha256": "63930455991bfa49111bb1b3c941e874228560d0fc56a6eb14efb260ebc4c32f",
+          "size": 46132
+        }
+      ],
+      "link_objects": [
+        {
+          "name": "zero_86005bac.o",
+          "sha256": "bb66fb6d4f4918fbf35157e975fc825db8f21f7e1bf23aad706ee487b7c600f5",
+          "size": 3004,
+          "source": "zero/zero.cc",
+          "source_sha256": "adf186d3d5c32aadfeac39e53b64d6a14f2cc2a16f6f8270548be459d8a17452",
+          "symbols": [
+            "86005bac_zero"
+          ],
+          "license": "Apache-2.0 WITH LLVM-exception"
+        },
+        {
+          "name": "cast_f32_bf16_row_30946f97.o",
+          "sha256": "c9e10a58ccbb7683f97af45d4b7d109ce4e58804704baac133274c31651a7672",
+          "size": 1456,
+          "source": "datamovement/cast_f32_bf16.cc",
+          "source_sha256": "5f899ede9a9cf5e29a08eaba6dc5f054b30e9420c563ffdd0678341b7991316c",
+          "symbols": [
+            "30946f97_cast_f32_bf16_row"
+          ],
+          "license": "Apache-2.0 WITH LLVM-exception"
+        },
+        {
+          "name": "matmul_bf16_f32_6acd5587.o",
+          "sha256": "dc5a2d3c6f414577a14dfb2d236b09817fa7a4095fca593bbefdcf84b75b38fd",
+          "size": 6076,
+          "source": "linalg/mm.cc",
+          "source_sha256": "20d34729e7ab19db09a79e474995b527c16d04ea68242bb3be7bf403f0e20ee0",
+          "symbols": [
+            "6acd5587_matmul_bf16_f32"
+          ],
+          "license": "Apache-2.0 WITH LLVM-exception"
+        }
+      ],
+      "tiles": [
+        {
+          "name": "elfs_main_core_0_2.elf",
+          "sha256": "0d4e38d2f95300ca362554c53eac8cd77b804d4c286a1979061ab93d4cfa1d12",
+          "size": 5212
+        },
+        {
+          "name": "elfs_main_core_0_3.elf",
+          "sha256": "0b5900ac993332044f9351c1fb3870ef7ee6fefaadbb72dd57a185160848ee35",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_0_4.elf",
+          "sha256": "9f2d9d8f971a1f3ebeeebc909127ce3da0023c9a28fec0884d8edc078dfef8ff",
+          "size": 5480
+        },
+        {
+          "name": "elfs_main_core_0_5.elf",
+          "sha256": "97c1a43f73d20d39cb124e1dc5ac124075da13329250f550f8ed220fe70ca41b",
+          "size": 5216
+        },
+        {
+          "name": "elfs_main_core_1_2.elf",
+          "sha256": "488b737c13e3ff582222585ad088d2a4bbe54c26e7237a1cdb5abb46db3272a4",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_1_3.elf",
+          "sha256": "e1895e2c23cc4dee69f068e53fa10ec29498224b51e2103b8f1cd4fc06aa2f00",
+          "size": 5740
+        },
+        {
+          "name": "elfs_main_core_1_4.elf",
+          "sha256": "eb479de8b4599362e127c0403f3e534c4303de7ce22901279b24c5b6d5d3f2af",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_1_5.elf",
+          "sha256": "3fdf448cbbe1ba6438ff09527be58f39769ea9fd8000ad0d5e56884d5b46fd9c",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_2_2.elf",
+          "sha256": "c1672a6c8468a17ccfe6c83705a9f6555dfa855ed00772f04f658c1ed6d8d28b",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_2_3.elf",
+          "sha256": "ddfa7939f0d114f1c25d4ea0692a46e9ed25d9ed9dfac87bb5991a4d20cccef4",
+          "size": 5744
+        },
+        {
+          "name": "elfs_main_core_2_4.elf",
+          "sha256": "69ddad25f841d8589d3cbea0009caac311a06d351315ebf253ef7561053ccfc5",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_2_5.elf",
+          "sha256": "bf01b7834a35334eb03522a3d4f53daefca36c587e47205b677a4d12712e02ab",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_3_2.elf",
+          "sha256": "fca41557dd291992d8b423d56b84e1dd5b4c7d1547b63163c0dca5ad1a260b88",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_3_3.elf",
+          "sha256": "0e3d5e63081d2eb60e65e926d64a116405859494d9cb394690f5d96d4410b339",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_3_4.elf",
+          "sha256": "79e78bcf1ef15d826b1ac367d5cdbdec029e9def47500daf87cff59391be6fab",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_3_5.elf",
+          "sha256": "7a459b9698f129f637ea5b76b1eb2ecb10cf097791ce727ba76b43733d2522c3",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_4_2.elf",
+          "sha256": "8cf0e0a196407ea638743aa92ef5009cc23e83a90b93471efe08dc385a758ac7",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_4_3.elf",
+          "sha256": "a5c231df58c742a5346feea9d8884f8a17b2855504c371706741120b5cc05265",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_4_4.elf",
+          "sha256": "511d7fae91a873cc5dd27d1762632fb4781b44accc93a24942ffa1604db6f0e5",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_4_5.elf",
+          "sha256": "c815bd1b86e571aabccd2d6d4850c6d96d5a2d097d930a5252ba3597b90e7b27",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_5_2.elf",
+          "sha256": "438a985a2d57033be8be54f4f13f551bad7ef46abdfcc59a885ba6625b74340d",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_5_3.elf",
+          "sha256": "6c1352ac2672fc28e29eaddd4cca1f2f6ea93520e2ae1425742573876b4bc7fe",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_5_4.elf",
+          "sha256": "0bdcdbba78f9f22f97b5c7242db88808ca337e27defef4a1b820cd68d5898da1",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_5_5.elf",
+          "sha256": "6e891d2169b7535c845eed058b63e7ae6f6c623bca5cbbef35a36ad7dfc00e49",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_6_2.elf",
+          "sha256": "e89ecc6e11dac2cce471612a38a41cf81aeb39636fa74a2f547e37f2ae8f2550",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_6_3.elf",
+          "sha256": "4cf338e03ada4abfa6efc064119fe82bd82ba202c018292551baa846843640c6",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_6_4.elf",
+          "sha256": "f9f352dab9c72a13384d272ae5683a504dffc6894208a200a6f4d22e1ece3f7e",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_6_5.elf",
+          "sha256": "c1eed35207d8b8182d56df87c80bdcff776d0eadf50365727534819c895f2d8f",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_7_2.elf",
+          "sha256": "ed582ea9d9769f6b18bc14a974aea3c2152167241d45cd380cb8fae89124e5ae",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_7_3.elf",
+          "sha256": "1e00d52b93d4430929d41154a62f4b6dd5c62bd87bb8c017372b22d0d9e498fa",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_7_4.elf",
+          "sha256": "3ae61c6b296af06e0d8c9c8fa9144f4c4d28cd88269eea031cc0600c998ee165",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_7_5.elf",
+          "sha256": "55d0c3c1e3b947a4118864c1cac52b77ce2d75ea7c0477f0f4eb8b2d35d54aa9",
+          "size": 5484
+        }
+      ],
+      "dependencies_verified": 943,
+      "contributions": [
+        "LLVMDialectModule",
+        "cast_f32_bf16.cc",
+        "crt1.cc",
+        "mm.cc",
+        "zero.cc"
+      ]
+    },
+    "ministral": {
+      "xclbin": {
+        "name": "ministral-q-512.xclbin",
+        "sha256": "34fc928b3a74b1715e76f7fb0bf4985703834a4ed7adcba0596e25b63fce29ef",
+        "size": 120133
+      },
+      "aliases": [
+        "ministral-o-512.xclbin",
+        "ministral-o-512.txn"
+      ],
+      "transaction": {
+        "name": "ministral-q-512.txn",
+        "sha256": "5ed5ee50ed95003a73d349bfce609894189213063d73a15cdd8fd88e176a1513",
+        "size": 6512
+      },
+      "pdi": {
+        "name": "main.pdi",
+        "sha256": "37f2e20afdb28fc195ea03ba04cd6949d641450b2aa4692f939be2d8a2a2e1dc",
+        "size": 113680
+      },
+      "pdi_rebuilt_exact": true,
+      "cdos": [
+        {
+          "name": "main_aie_cdo_elfs.bin",
+          "sha256": "53f9c9eb37c95dcc63eae5f062d9f46e4cc17b4cd66dfae7336f7b6f36d64272",
+          "size": 74768
+        },
+        {
+          "name": "main_aie_cdo_enable.bin",
+          "sha256": "2ee1a5e6613d692dff7434fcc3a964cc817aa00c795aadc756f875a0d9920a8c",
+          "size": 664
+        },
+        {
+          "name": "main_aie_cdo_init.bin",
+          "sha256": "63930455991bfa49111bb1b3c941e874228560d0fc56a6eb14efb260ebc4c32f",
+          "size": 46132
+        }
+      ],
+      "link_objects": [
+        {
+          "name": "zero_86005bac.o",
+          "sha256": "bb66fb6d4f4918fbf35157e975fc825db8f21f7e1bf23aad706ee487b7c600f5",
+          "size": 3004,
+          "source": "zero/zero.cc",
+          "source_sha256": "adf186d3d5c32aadfeac39e53b64d6a14f2cc2a16f6f8270548be459d8a17452",
+          "symbols": [
+            "86005bac_zero"
+          ],
+          "license": "Apache-2.0 WITH LLVM-exception"
+        },
+        {
+          "name": "cast_f32_bf16_row_30946f97.o",
+          "sha256": "c9e10a58ccbb7683f97af45d4b7d109ce4e58804704baac133274c31651a7672",
+          "size": 1456,
+          "source": "datamovement/cast_f32_bf16.cc",
+          "source_sha256": "5f899ede9a9cf5e29a08eaba6dc5f054b30e9420c563ffdd0678341b7991316c",
+          "symbols": [
+            "30946f97_cast_f32_bf16_row"
+          ],
+          "license": "Apache-2.0 WITH LLVM-exception"
+        },
+        {
+          "name": "matmul_bf16_f32_6acd5587.o",
+          "sha256": "dc5a2d3c6f414577a14dfb2d236b09817fa7a4095fca593bbefdcf84b75b38fd",
+          "size": 6076,
+          "source": "linalg/mm.cc",
+          "source_sha256": "20d34729e7ab19db09a79e474995b527c16d04ea68242bb3be7bf403f0e20ee0",
+          "symbols": [
+            "6acd5587_matmul_bf16_f32"
+          ],
+          "license": "Apache-2.0 WITH LLVM-exception"
+        }
+      ],
+      "tiles": [
+        {
+          "name": "elfs_main_core_0_2.elf",
+          "sha256": "0d4e38d2f95300ca362554c53eac8cd77b804d4c286a1979061ab93d4cfa1d12",
+          "size": 5212
+        },
+        {
+          "name": "elfs_main_core_0_3.elf",
+          "sha256": "0b5900ac993332044f9351c1fb3870ef7ee6fefaadbb72dd57a185160848ee35",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_0_4.elf",
+          "sha256": "9f2d9d8f971a1f3ebeeebc909127ce3da0023c9a28fec0884d8edc078dfef8ff",
+          "size": 5480
+        },
+        {
+          "name": "elfs_main_core_0_5.elf",
+          "sha256": "97c1a43f73d20d39cb124e1dc5ac124075da13329250f550f8ed220fe70ca41b",
+          "size": 5216
+        },
+        {
+          "name": "elfs_main_core_1_2.elf",
+          "sha256": "488b737c13e3ff582222585ad088d2a4bbe54c26e7237a1cdb5abb46db3272a4",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_1_3.elf",
+          "sha256": "e1895e2c23cc4dee69f068e53fa10ec29498224b51e2103b8f1cd4fc06aa2f00",
+          "size": 5740
+        },
+        {
+          "name": "elfs_main_core_1_4.elf",
+          "sha256": "eb479de8b4599362e127c0403f3e534c4303de7ce22901279b24c5b6d5d3f2af",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_1_5.elf",
+          "sha256": "3fdf448cbbe1ba6438ff09527be58f39769ea9fd8000ad0d5e56884d5b46fd9c",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_2_2.elf",
+          "sha256": "c1672a6c8468a17ccfe6c83705a9f6555dfa855ed00772f04f658c1ed6d8d28b",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_2_3.elf",
+          "sha256": "ddfa7939f0d114f1c25d4ea0692a46e9ed25d9ed9dfac87bb5991a4d20cccef4",
+          "size": 5744
+        },
+        {
+          "name": "elfs_main_core_2_4.elf",
+          "sha256": "69ddad25f841d8589d3cbea0009caac311a06d351315ebf253ef7561053ccfc5",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_2_5.elf",
+          "sha256": "bf01b7834a35334eb03522a3d4f53daefca36c587e47205b677a4d12712e02ab",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_3_2.elf",
+          "sha256": "fca41557dd291992d8b423d56b84e1dd5b4c7d1547b63163c0dca5ad1a260b88",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_3_3.elf",
+          "sha256": "0e3d5e63081d2eb60e65e926d64a116405859494d9cb394690f5d96d4410b339",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_3_4.elf",
+          "sha256": "79e78bcf1ef15d826b1ac367d5cdbdec029e9def47500daf87cff59391be6fab",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_3_5.elf",
+          "sha256": "7a459b9698f129f637ea5b76b1eb2ecb10cf097791ce727ba76b43733d2522c3",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_4_2.elf",
+          "sha256": "8cf0e0a196407ea638743aa92ef5009cc23e83a90b93471efe08dc385a758ac7",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_4_3.elf",
+          "sha256": "a5c231df58c742a5346feea9d8884f8a17b2855504c371706741120b5cc05265",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_4_4.elf",
+          "sha256": "511d7fae91a873cc5dd27d1762632fb4781b44accc93a24942ffa1604db6f0e5",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_4_5.elf",
+          "sha256": "c815bd1b86e571aabccd2d6d4850c6d96d5a2d097d930a5252ba3597b90e7b27",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_5_2.elf",
+          "sha256": "438a985a2d57033be8be54f4f13f551bad7ef46abdfcc59a885ba6625b74340d",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_5_3.elf",
+          "sha256": "6c1352ac2672fc28e29eaddd4cca1f2f6ea93520e2ae1425742573876b4bc7fe",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_5_4.elf",
+          "sha256": "0bdcdbba78f9f22f97b5c7242db88808ca337e27defef4a1b820cd68d5898da1",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_5_5.elf",
+          "sha256": "6e891d2169b7535c845eed058b63e7ae6f6c623bca5cbbef35a36ad7dfc00e49",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_6_2.elf",
+          "sha256": "e89ecc6e11dac2cce471612a38a41cf81aeb39636fa74a2f547e37f2ae8f2550",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_6_3.elf",
+          "sha256": "4cf338e03ada4abfa6efc064119fe82bd82ba202c018292551baa846843640c6",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_6_4.elf",
+          "sha256": "f9f352dab9c72a13384d272ae5683a504dffc6894208a200a6f4d22e1ece3f7e",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_6_5.elf",
+          "sha256": "c1eed35207d8b8182d56df87c80bdcff776d0eadf50365727534819c895f2d8f",
+          "size": 5484
+        },
+        {
+          "name": "elfs_main_core_7_2.elf",
+          "sha256": "ed582ea9d9769f6b18bc14a974aea3c2152167241d45cd380cb8fae89124e5ae",
+          "size": 5476
+        },
+        {
+          "name": "elfs_main_core_7_3.elf",
+          "sha256": "1e00d52b93d4430929d41154a62f4b6dd5c62bd87bb8c017372b22d0d9e498fa",
+          "size": 5748
+        },
+        {
+          "name": "elfs_main_core_7_4.elf",
+          "sha256": "3ae61c6b296af06e0d8c9c8fa9144f4c4d28cd88269eea031cc0600c998ee165",
+          "size": 5752
+        },
+        {
+          "name": "elfs_main_core_7_5.elf",
+          "sha256": "55d0c3c1e3b947a4118864c1cac52b77ce2d75ea7c0477f0f4eb8b2d35d54aa9",
+          "size": 5484
+        }
+      ],
+      "dependencies_verified": 943,
+      "contributions": [
+        "LLVMDialectModule",
+        "cast_f32_bf16.cc",
+        "crt1.cc",
+        "mm.cc",
+        "zero.cc"
+      ]
+    }
+  },
+  "startup": [
+    {
+      "name": "crt0.o",
+      "sha256": "823f8766a617ed97dc3e3d35c27dfee5e3901a4f5456e93ea3926fb22cfdf87c",
+      "size": 456,
+      "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    {
+      "name": "crt1.o",
+      "sha256": "102b6c4fe12cce4b1c9f39640423a42abe3bf0122f59298b98d2f5ba778636a5",
+      "size": 1228,
+      "license": "Apache-2.0 WITH LLVM-exception"
+    }
+  ]
+}

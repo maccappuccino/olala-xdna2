@@ -1,5 +1,13 @@
 # Prérequis et installation
 
+## Distribution CPU générique v0.1.2-alpha
+
+Le lot `linux-x86_64-generic` requiert Linux x86-64, glibc 2.39 ou plus récente, le chargeur ELF x86-64, un montage `/proc`, Python 3.12 vérifié, `libstdc++.so.6` avec `GLIBCXX_3.4.32`, `libgcc_s.so.1` et `libgomp.so.1`. GGML choisit le module CPU au démarrage. HRX, XDNA2, NumPy et `ml_dtypes` ne sont pas requis. [Installation et configurations testées](docs/validation-cpu-generic-v0.1.2-alpha.md)
+
+**English.** The generic CPU bundle was tested with Ubuntu Base 24.04.5, glibc 2.39 and Python 3.12. It uses the system C++ and OpenMP runtimes and GGML CPU dispatch. The existing NPU profiles use the separate Krackan bundle.
+
+Le lot CPU/NPU Krackan utilise Ubuntu 26.04, glibc 2.43 et le pilote `amdxdna`. Le profil résident requiert NumPy et `ml_dtypes` dans un environnement Python utilisateur. [Guide d’installation Krackan](README.md#choisir-une-distribution) · [English guide](README.en.md#choose-a-distribution)
+
 Pour reproduire v0.1.0-alpha, commencer par le [dossier historique](docs/v0.1.0-alpha.md#reconstruction-à-partir-des-sources). La construction Wi et le mini-exemple TileControl utilisent le SDK 0.1.0 et ne chargent aucun modèle. Le test Wi historique demande ensuite le GGUF BF16 officiel, le corpus brut et le module GGUF Python du fork OVH. Le checkout de validation utilise Python 3.14.4, NumPy 2.5.3 et ml_dtypes 0.6.0 dans l’environnement SDK du dépôt. [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Socle déjà présent sur la cible

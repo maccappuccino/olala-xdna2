@@ -1,6 +1,8 @@
 """Public inference commands backed by the qualified llama.cpp binaries."""
 
 import argparse
+import json
+from dataclasses import dataclass
 import math
 import os
 from pathlib import Path
@@ -15,6 +17,32 @@ from llama_xdna2_models import (
     ModelError, Store, digest, matching, pull, read_catalog, resolve, shard_name,
     split_paths,
 )
+
+@dataclass(frozen=True)
+class NpuProfile:
+    model: str
+    label: str
+    directory: str = "safe2"
+    projections: tuple[str, ...] = ("mamba-fused",)
+    batches: tuple[int, ...] = (128, 256, 512)
+    bench_passages: int = 1
+    work: str = "fused Mamba input projections for eligible 96–512 token prefill batches"
+
+
+NPU_PROFILES = {
+    "safe2": NpuProfile("olala:Q8_0", "Safe2 Q8_0"),
+    "bf16-highest": NpuProfile("olala:BF16", "BF16 IRON HIGHEST"),
+    "bf16-medium": NpuProfile("olala:BF16", "BF16 FastFlowLM MEDIUM", "medium", ("mamba-flm",), (512,),
+                              bench_passages=2, work="fused Mamba input projections for exact 512-token prefill batches"),
+    "bf16-resident": NpuProfile("olala:BF16", "BF16 resident mixer 8/24", "resident", (),
+                                bench_passages=2,
+                                work="resident Mamba Wi, causal recurrence and Wo on eligible 128/256/512-token batches"),
+    "qwen3-qo": NpuProfile("qwen3:1.7b-Q8_0", "Qwen3 Q/O M512", "attention", ("qwen-q", "qwen-o"), (512,),
+                            bench_passages=4, work="Q/O attention projections for exact 512-token prefill batches"),
+    "ministral8b-qo": NpuProfile("ministral-3:8b-Q8_0", "Ministral 8B Q/O M512",
+                                "attention", ("ministral-q", "ministral-o"), (512,),
+                                work="Q/O attention projections for exact 512-token prefill batches"),
+}
 
 BENCH_PROMPT = (
     "Lis ce court texte puis réponds à la question finale en français, par le seul nom du fleuve. "
@@ -58,6 +86,8 @@ def add_commands(parent):
         command.add_argument("reference", nargs="?", help="model reference or local GGUF")
         command.add_argument("--model", help="model reference or local GGUF")
         command.add_argument("--backend", required=True, choices=["cpu", "hybrid"])
+        command.add_argument("--npu-profile", choices=NPU_PROFILES,
+                             help="hybrid profile (default: safe2; other models require explicit selection)")
         command.add_argument("--context", type=positive, default=4096, help="context size in tokens (default: 4096)")
         command.add_argument("--max-tokens", type=positive,
                              help="generation budget (default: 256, or 8 for bench)")
@@ -75,19 +105,21 @@ def record_entry(record, entries):
     return matching(entries, files[0]["bytes"], files[0]["sha256"]) if len(files) == 1 else None
 
 
-def choose_model(store, entries, backend):
+def choose_model(store, entries, backend, profile):
     if not sys.stdin.isatty():
         raise ModelError("supply a model on non-interactive input (reference or --model GGUF)")
     choices = {}
     for entry in entries.values():
         if entry.get("url") and entry["compatibility"][backend] != "unsupported":
-            if backend == "cpu" or entry["compatibility"][backend] == "validated":
+            if backend == "cpu" or (entry["compatibility"][backend] == "validated"
+                                    and entry["id"] == NPU_PROFILES[profile].model):
                 choices[entry["id"].casefold()] = (entry["id"], "available for download")
     for record in store.records():
         entry = record_entry(record, entries)
         if store.state(record) != "installed":
             continue
-        if backend == "hybrid" and (not entry or entry["compatibility"]["hybrid"] != "validated"):
+        if backend == "hybrid" and (not entry or entry["compatibility"]["hybrid"] != "validated"
+                                    or entry["id"] != NPU_PROFILES[profile].model):
             continue
         choices[record["id"].casefold()] = (record["id"], "installed")
     if not choices:
@@ -103,19 +135,23 @@ def choose_model(store, entries, backend):
     return choices[int(choice) - 1][0]
 
 
-def check_compatibility(backend, entry, name):
+def check_compatibility(backend, entry, name, profile):
     status = entry["compatibility"][backend] if entry else "unverified"
     if backend == "hybrid" and status != "validated":
         raise ModelError(f"hybrid XDNA2 is {status} for {name}; select an explicitly qualified model or --backend cpu")
     if status == "unsupported":
         raise ModelError(f"{backend} is unsupported for {name}")
+    if backend == "hybrid" and entry["id"] != NPU_PROFILES[profile].model:
+        supported = [key for key, candidate in NPU_PROFILES.items() if candidate.model == entry["id"]]
+        hint = " (use --npu-profile " + " or ".join(supported) + ")" if supported else ""
+        raise ModelError(f"NPU profile {profile} is incompatible with {name}{hint}")
     return status
 
 
-def locate_model(args, store, entries, check_npu):
+def locate_model(args, store, entries, check_npu, profile):
     if args.model and args.reference:
         raise ModelError("give the model once, as a reference or with --model")
-    reference = args.model or args.reference or choose_model(store, entries, args.backend)
+    reference = args.model or args.reference or choose_model(store, entries, args.backend, profile)
     candidate = Path(reference).expanduser()
     if candidate.is_file():
         source = candidate.resolve()
@@ -126,7 +162,7 @@ def locate_model(args, store, entries, check_npu):
         entry = None
         if len(paths) == 1 and any(entry.get("bytes") == metadata["bytes"] for entry in entries.values()):
             entry = matching(entries, metadata["bytes"], digest(source))
-        status = check_compatibility(args.backend, entry, source.name)
+        status = check_compatibility(args.backend, entry, source.name, profile)
         if args.backend == "hybrid":
             check_npu()
         model_name = entry["id"] if entry else paths[0].stem
@@ -137,14 +173,14 @@ def locate_model(args, store, entries, check_npu):
     record = store.get(reference)
     entry = record_entry(record, entries) if record else resolve(entries, reference)
     name = record["id"] if record else entry["id"]
-    status = check_compatibility(args.backend, entry, name)
+    status = check_compatibility(args.backend, entry, name, profile)
     if args.backend == "hybrid":
         check_npu()
     if record is None:
         record = store.get(name)
         if record:
             entry = record_entry(record, entries)
-            status = check_compatibility(args.backend, entry, name)
+            status = check_compatibility(args.backend, entry, name, profile)
         else:
             pull(store, entry, args.yes)
             record = store.get(name)
@@ -176,11 +212,19 @@ def token_limit(args):
     return limit
 
 
-def engine_args(args, release, path, name, limit):
+def engine_args(args, release, path, name, limit, profile, generic=False):
     mode = "serve" if args.command == "serve" else "chat"
-    command = [str(release / "bin/olala"), mode, "--model", str(path),
-               "--backend", "npu" if args.backend == "hybrid" else "cpu", "--",
-               "--ctx-size", str(args.context), "--n-predict", str(limit)]
+    if generic:
+        binary = "llama-server" if mode == "serve" else "llama-cli"
+        command = [str(release / "bin" / binary), "--model", str(path), "--device", "none", "-ngl", "0",
+                   "-fa", "on", "-b", "512", "-ub", "512", "--no-repack", "--no-warmup"]
+    else:
+        command = [str(release / "bin/olala"), mode, "--model", str(path),
+                   "--backend", "npu" if args.backend == "hybrid" else "cpu"]
+        if args.backend == "hybrid":
+            command.extend(["--npu-profile", profile])
+        command.append("--")
+    command.extend(["--ctx-size", str(args.context), "--n-predict", str(limit)])
     temp = args.temperature
     if args.command == "bench" and temp is None:
         temp = 0
@@ -194,7 +238,15 @@ def engine_args(args, release, path, name, limit):
             command.append("--simple-io")
     level = args.reasoning
     if args.command == "bench":
-        command.extend(["--single-turn", "-p", BENCH_PROMPT])
+        prompt = BENCH_PROMPT
+        if args.backend == "hybrid":
+            selected = NPU_PROFILES[profile]
+            if (selected.batches == (512,) or selected.bench_passages > 1) and args.context < 1024:
+                raise ModelError("the selected NPU profile bench needs --context of at least 1024")
+            if selected.bench_passages > 1:
+                passage, question = BENCH_PROMPT.split("Question :", 1)
+                prompt = (passage + "\n") * selected.bench_passages + "Question :" + question
+        command.extend(["--single-turn", "-p", prompt])
         template = inspect(path)
         if level is None and (template["reasoning_effort"] or template["thinking_toggle"]):
             level = "disabled"
@@ -229,7 +281,13 @@ def native_cli(command, env, capture=False):
                 termios.tcsetattr(sys.stdin, termios.TCSANOW, terminal)
 
 
-def bench(command, env, backend):
+def resident_counts(output):
+    for line in output.splitlines():
+        if line.startswith('{"kind": "mamba_live_client",'):
+            yield json.loads(line)["counts"]
+
+
+def bench(command, env, backend, profile):
     code, output = native_cli(command, env, capture=True)
     print(output, end="", flush=True)
     if code:
@@ -237,15 +295,25 @@ def bench(command, env, backend):
     if not re.search(r"Prompt: .*t/s \| Generation: .*t/s", output):
         raise ModelError("the engine did not report prefill/decode timings")
     if backend == "hybrid":
-        counters = re.findall(r"Native XDNA 2 mamba-fused: .*dispatches "
-                              r"\{1: (\d+), 128: (\d+), 256: (\d+), 512: (\d+)\}", output)
-        if not counters or not any(int(count) for group in counters for count in group):
-            raise ModelError("hybrid check ended without an observed XDNA2 dispatch")
+        if profile == "bf16-resident":
+            if not any(counts.get("requests", 0) >= 29 and counts.get("causal_windows", 0) >= 116
+                       for counts in resident_counts(output)):
+                raise ModelError("hybrid check ended without the expected resident mixer dispatches")
+        for projection in NPU_PROFILES[profile].projections:
+            counters = re.findall(rf"Native XDNA 2 {re.escape(projection)}: .*dispatches "
+                                  r"\{1: (\d+), 128: (\d+), 256: (\d+), 512: (\d+)\}", output)
+            if not any(int(count) for group in counters for count in group):
+                raise ModelError(f"hybrid check ended without an observed XDNA2 dispatch for {projection}")
     return 0
 
 
-def run(args, release, catalog, cpu_issues, npu_issues):
+def run(args, release, catalog, cpu_issues, npu_issues, generic=False):
     limit = token_limit(args)
+    if generic and args.backend == "hybrid":
+        raise ModelError("hybrid XDNA2 is unavailable in the linux-x86_64-generic distribution")
+    if args.backend != "hybrid" and args.npu_profile:
+        raise ModelError("--npu-profile requires --backend hybrid")
+    profile = args.npu_profile or "safe2"
     issues = cpu_issues(release)
     if issues:
         raise ModelError("CPU prerequisites: " + "; ".join(issues))
@@ -254,21 +322,25 @@ def run(args, release, catalog, cpu_issues, npu_issues):
         issues = npu_issues(release)
         if issues:
             raise ModelError("hybrid XDNA2 unavailable: " + "; ".join(issues))
-        programs = release / "share/olala/programs/safe2"
-        for tokens in (128, 256, 512):
-            for suffix in ("xclbin", "txn"):
-                image = programs / f"mamba-fused-{tokens}.{suffix}"
-                if not image.is_file():
-                    raise ModelError(f"hybrid XDNA2 program missing: {image.name}")
+        selected = NPU_PROFILES[profile]
+        programs = release / "share/olala/programs" / selected.directory
+        if profile == "bf16-resident" and not (programs / "manifest.json").is_file():
+            raise ModelError("hybrid XDNA2 resident program manifest missing")
+        for projection in selected.projections:
+            for tokens in selected.batches:
+                for suffix in ("xclbin", "txn"):
+                    image = programs / f"{projection}-{tokens}.{suffix}"
+                    if not image.is_file():
+                        raise ModelError(f"hybrid XDNA2 program missing: {image.name}")
 
-    path, name, status = locate_model(args, Store(), read_catalog(catalog, trusted=True), check_npu)
-    command = engine_args(args, release, path, name, limit)
+    path, name, status = locate_model(args, Store(), read_catalog(catalog, trusted=True), check_npu, profile)
+    command = engine_args(args, release, path, name, limit, profile, generic)
     print(f"Model: {name} | Backend: {'hybrid XDNA2' if args.backend == 'hybrid' else 'CPU'} "
           f"| Model/backend status: {status}", file=sys.stderr, flush=True)
     if args.backend == "hybrid":
-        print("Safe2: XDNA2 runs fused Mamba input projections for eligible 96–512 token "
-              "prefill batches; other operations, recurrence and decode run on CPU. "
-              "Observed dispatch totals are printed by HRX on exit when work was sent to XDNA2.",
+        selected = NPU_PROFILES[profile]
+        print(f"{selected.label}: XDNA2 runs {selected.work}; other operations and decode run on CPU. "
+              "Observed dispatch totals are printed on exit when work was sent to XDNA2.",
               file=sys.stderr, flush=True)
     else:
         print("CPU execution; XDNA2 delegation disabled.", file=sys.stderr, flush=True)
@@ -276,8 +348,10 @@ def run(args, release, catalog, cpu_issues, npu_issues):
         print(f"llama.cpp HTTP API: {args.host}:{args.port}/v1", file=sys.stderr, flush=True)
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("LD_", "LLAMA_ARG_", "OLALA_"))}
+    if generic:
+        env.pop("GGML_BACKEND_PATH", None)
     if args.command == "bench":
-        return bench(command, env, args.backend)
+        return bench(command, env, args.backend, profile)
     if args.command != "serve":
         return native_cli(command, env)[0]
     os.execve(command[0], command, env)

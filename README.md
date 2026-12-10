@@ -1,96 +1,136 @@
 # llama-xdna2
 
-[Français](README.fr.md) · [Download the binary package](https://github.com/maccappuccino/olala-xdna2/releases/download/v0.1.1-alpha/llama-xdna2-v0.1.1-alpha-ui-linux-x86_64-krackan.tar.gz) · [Verify the release files](docs/telechargements-v0.1.1-alpha.md)
+[English](README.en.md) · [Téléchargements et vérification](docs/telechargements-v0.1.2-alpha.md) · [v0.1.1-alpha publiée](https://github.com/maccappuccino/olala-xdna2/releases/tag/v0.1.1-alpha)
 
-**llama-xdna2** is a local inference engine designed for AMD XDNA 2 on Linux. **Olala**, OVHcloud’s LLM, is the model specifically optimized for this engine. The `olala-xdna2` project is independent of the official llama.cpp project and builds on llama.cpp/GGML through the OVH fork.
+**llama-xdna2** est un moteur d’inférence GGUF locale sous Linux, avec un backend hybride spécialisé AMD XDNA 2. **Olala**, le LLM d’OVHcloud, est le modèle spécifiquement optimisé. Le projet indépendant `olala-xdna2` utilise llama.cpp/GGML via le fork OVH.
 
-**Qualified platform for v0.1.1-alpha** · Krackan, AMD Ryzen AI 5 340, Ubuntu 26.04 x86_64, kernel `7.0.0-48-generic`. Hybrid execution was verified with NPU firmware `1.1.2.64`. **Olala Q8_0 Safe2 is the only qualified model**, on both CPU and hybrid backends.
+[Préversion v0.1.2-alpha](https://github.com/maccappuccino/olala-xdna2/releases/tag/v0.1.2-alpha) · [Binaire CPU générique](https://github.com/maccappuccino/olala-xdna2/releases/download/v0.1.2-alpha/llama-xdna2-v0.1.2-alpha-ui-linux-x86_64-generic.tar.gz) · [Binaire Krackan CPU/NPU](https://github.com/maccappuccino/olala-xdna2/releases/download/v0.1.2-alpha/llama-xdna2-v0.1.2-alpha-ui-linux-x86_64-krackan.tar.gz)
 
-The [v0.1.1-alpha GitHub release](https://github.com/maccappuccino/olala-xdna2/releases/tag/v0.1.1-alpha) provides the archives, installer, SHA-256 manifest and signature. This is an experimental alpha.
+[1. Utilisateurs](#1-utilisateurs) · [2. Développeurs](#2-développeurs) · [3. Chercheurs](#3-chercheurs)
 
-[1. Users](#1-users) · [2. Developers](#2-developers) · [3. Researchers](#3-researchers)
+## 1. Utilisateurs
 
-## 1. Users
+### Choisir une distribution
 
-### Runtime requirements
+| Distribution | Prérequis et périmètre vérifié |
+|---|---|
+| `linux-x86_64-generic` · CPU | Linux x86-64, `/proc`, glibc 2.39 ou plus récente, `GLIBCXX_3.4.32`. Les commandes ont été vérifiées sur Krackan physique dans Ubuntu Base 24.04.5 isolé, sans accès NPU, avec Python 3.12. Sous QEMU utilisateur, le moteur a généré du texte avec `qemu64` sans AVX et `Haswell-noTSX` en AVX2 sans AVX-512. |
+| `linux-x86_64-krackan` · CPU et hybride XDNA 2 | Krackan physique, AMD Ryzen AI 5 340, Ubuntu 26.04 x86-64, noyau `7.0.0-48-generic`, glibc 2.43, Python 3.14, Bash et `realpath`. Le mode hybride requiert le pilote `amdxdna`, le firmware `1.1.2.64` vérifié et un accès en lecture-écriture à `/dev/accel/accel0`. HRX et les images AIE sont fournis. |
 
-- Python 3.11 or later for the installer and the `llama-xdna2` command, Bash, and `realpath`.
-- x86_64 ELF loader, glibc 2.43 or later, `libstdc++.so.6`, `libgcc_s.so.1`, and `libgomp.so.1`.
-- For the hybrid backend, an active `amdxdna` driver, qualified NPU firmware, and read/write access to `/dev/accel/accel0`. The package includes HRX and the Safe2 images.
-- Allow about 6.40 GiB in the model store for the Olala Q8_0 Safe2 GGUF. Use `sha256sum` to verify the archive. `curl` is useful for the HTTP example, and the OpenSSL command-line tool is needed only for detached signature verification.
+Les deux lots utilisent le chargeur ELF x86-64, `libstdc++.so.6`, `libgcc_s.so.1` et `libgomp.so.1`. Le lot générique fonctionne sans HRX, NPU, NumPy ni `ml_dtypes`. Les essais QEMU couvrent la sélection des kernels et une génération courte. Les autres processeurs physiques restent hors du périmètre vérifié. Prévoir 6,40 Gio pour le GGUF Safe2 ou 12,66 Gio pour Olala BF16, en plus de la mémoire nécessaire au contexte. [Prérequis](PREREQUISITES.md) · [Qualification CPU générique](docs/validation-cpu-generic-v0.1.2-alpha.md)
 
-### Verify and install
+### Vérifier et installer
 
-Obtain the archive and `install-llama-xdna2.py` through a trusted channel and put them in the same folder. From that folder, verify the archive and install to `~/.local`. The commands require neither a Git checkout nor a compiler or sudo.
+Placer l’archive choisie, l’installateur, `SHA256SUMS`, sa signature et la clé publique dans le même dossier. Comparer l’empreinte SPKI de la clé avec celle du canal officiel déjà authentifié. Cette commande vérifie la signature avec OpenSSL, contrôle l’installateur et l’archive choisie, puis installe dans `~/.local`, sans sudo, clone Git ni compilation. La [page de téléchargement](docs/telechargements-v0.1.2-alpha.md) réunit les sept fichiers de la préversion.
 
 ```bash
-archive=llama-xdna2-v0.1.1-alpha-ui-linux-x86_64-krackan.tar.gz
-digest=f905100313c08ddf0367b14e63421a4d0ed4e76f378c9e3c84c713bec63782fc
-printf '%s  %s\n' "$digest" "$archive" | sha256sum --strict -c - &&
-  python3 install-llama-xdna2.py install --archive "$archive" --sha256 "$digest"
-export PATH="$HOME/.local/bin:$PATH"
+archive=llama-xdna2-v0.1.2-alpha-ui-linux-x86_64-generic.tar.gz
+# archive=llama-xdna2-v0.1.2-alpha-ui-linux-x86_64-krackan.tar.gz
 
+key=llama-xdna2-release-public.pem
+expected_spki=ea494f3394a15759830da4d1880eb14c935418aff78317c3eef2b7b5628b1e41
+actual_spki=$(openssl pkey -pubin -in "$key" -outform DER | sha256sum | awk '{print $1}')
+
+test "$actual_spki" = "$expected_spki" &&
+  openssl dgst -sha256 -verify "$key" -signature SHA256SUMS.sig SHA256SUMS &&
+  checksums=$(awk -v archive="$archive" '
+    $2 == "install-llama-xdna2.py" { ++installer; print }
+    $2 == archive { ++binary; print }
+    END { if (installer != 1 || binary != 1) exit 1 }
+  ' SHA256SUMS) &&
+  printf '%s\n' "$checksums" | sha256sum --strict -c - &&
+  python3 install-llama-xdna2.py install --archive "$archive" \
+    --checksums SHA256SUMS --signature SHA256SUMS.sig --public-key "$key"
+```
+
+`doctor` indique l’état CPU et NPU séparément. Le lot générique affiche le module GGML et renvoie `0` si le CPU est disponible ou `1` si ses prérequis échouent. Le lot Krackan renvoie `0` quand les deux backends sont disponibles, `2` quand seul le CPU est disponible et `1` si les prérequis CPU échouent.
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
 llama-xdna2 --version
 llama-xdna2 --help
 llama-xdna2 doctor
 ```
 
-`doctor` reports CPU and NPU availability separately. It exits with `0` when both are available, `2` when only the CPU is available, and `1` when CPU prerequisites are missing. [Installer and signature verification](docs/installateur-v0.1.1-alpha.md)
-
-### First conversation
+### Première conversation
 
 ```bash
 llama-xdna2 model pull olala:Q8_0
 llama-xdna2 run olala:Q8_0 --backend cpu --reasoning disabled
 ```
 
-Confirm the download when prompted, then ask a question such as “What is the capital of France?” The answer streams as it is generated. Ask a follow-up or enter `/exit`. If `doctor` confirms NPU access, switch to `--backend hybrid`. When the GGUF is missing, `run` can also offer to download it.
+Confirmer le téléchargement lorsqu’il est proposé, puis saisir par exemple « Quelle est la capitale de la France ? ». La réponse s’affiche en cours de génération. Poser ensuite une question de suivi ou saisir `/exit`. Sur le lot Krackan, après confirmation de l’accès au NPU par `doctor`, remplacer `--backend cpu` par `--backend hybrid --npu-profile safe2`. Si le GGUF manque, `run` peut aussi proposer lui-même le téléchargement.
 
-### Choose and manage models
+### Choisir et gérer les modèles
 
-| Command | Purpose |
+| Commande | Usage |
 |---|---|
-| `llama-xdna2 model search` | Browse the catalog. Add a term such as `Q5` to filter it. |
-| `llama-xdna2 model list` | List installed models. |
-| `llama-xdna2 model pull olala:Q8_0` | Download the pinned variant with confirmation, resume support, and integrity checks. |
-| `llama-xdna2 model info olala:Q8_0` | Show architecture, quantization, size, checksums, license, and compatibility. |
-| `llama-xdna2 model import /path/to/model.gguf` | Add a local GGUF to the store. Use `--name my-model` for a local name. |
-| `llama-xdna2 model remove olala:Q8_0` | Remove the model after confirmation. The managed copy is deleted when its last reference is removed. The original imported file stays in place. |
+| `llama-xdna2 model search` | Lister le catalogue. Ajouter un terme, par exemple `Q5`, pour filtrer. |
+| `llama-xdna2 model list` | Lister les modèles installés. |
+| `llama-xdna2 model pull olala:Q8_0` | Télécharger la variante épinglée, avec confirmation, reprise et contrôle de l’intégrité. |
+| `llama-xdna2 model info olala:Q8_0` | Afficher l’architecture, la quantification, la taille, les empreintes, la licence et la compatibilité. |
+| `llama-xdna2 model import /chemin/modele.gguf` | Ajouter un GGUF local au magasin. `--name mon-modele` lui donne un nom local. |
+| `llama-xdna2 model remove olala:Q8_0` | Retirer le modèle après confirmation. La copie gérée est effacée à la suppression de sa dernière référence. Le fichier source importé reste à son emplacement. |
 
-`run` and `chat` are equivalent. Pass a catalog reference, a local model name, or `--model /path/to/model.gguf`. In a terminal, `llama-xdna2 chat --backend cpu` opens the picker. Turns share the same history, and `/clear` resets it. [GGUF model manager guide](docs/gestionnaire-gguf-v0.1.1-alpha.md)
+`run` et `chat` sont équivalents. Indiquer une référence du catalogue, un nom local ou `--model /chemin/modele.gguf`. Dans un terminal, `llama-xdna2 chat --backend cpu` ouvre le sélecteur. Les tours partagent leur historique et `/clear` le réinitialise. [Guide du gestionnaire GGUF](docs/gestionnaire-gguf-v0.1.1-alpha.md)
 
-| Option | Effect |
+| Option | Effet |
 |---|---|
-| `--backend cpu\|hybrid` | Select the backend explicitly. Hybrid rejects a model without qualification or an inaccessible NPU. |
-| `--context 4096` | Context window including conversation history. The default is 4,096 tokens. |
-| `--max-tokens 256` | Per-response generation budget, including reasoning. The defaults are 256 for chat and 8 for the short benchmark. |
-| `--temperature 0.3` | Sampling temperature. A temperature of `0` selects greedy sampling. |
-| `--reasoning disabled` | `default`, `disabled`, `enabled`, `low`, `medium`, or `high`, depending on the GGUF chat template. |
+| `--backend cpu\|hybrid` | Choix explicite du backend. Le mode hybride est réservé au lot Krackan et vérifie le modèle, le profil et l’accès au NPU. |
+| `--context 4096` | Fenêtre de contexte, historique compris. Valeur par défaut de 4 096 tokens. |
+| `--max-tokens 256` | Budget de génération par réponse, raisonnement compris. Par défaut, 256 tokens pour le chat et 8 pour le banc. |
+| `--temperature 0.3` | Température d’échantillonnage. La température `0` sélectionne l’échantillonnage glouton. |
+| `--reasoning disabled` | `default`, `disabled`, `enabled`, `low`, `medium` et `high` selon le template GGUF. |
 
-Safe2 delegates fused Mamba input projections to the NPU for eligible prefill batches of 96 to 512 tokens. The CPU handles short batches, other operations, recurrence, and decoding. The plug-in reports observed dispatches at shutdown when it has sent work to the NPU.
+### Matrice des modèles qualifiés
 
-### Portable package compatibility
+| Référence GGUF | Générique CPU | Krackan CPU | Krackan hybride |
+|---|---|---|---|
+| `olala:Q8_0` · Safe2 recommandé | Qualifié | Qualifié | `safe2` |
+| `olala:BF16` | Qualifié | Qualifié | `bf16-highest`, `bf16-medium`, `bf16-resident` |
+| `qwen3:1.7b-Q8_0` | Qualifié | Qualifié | `qwen3-qo` |
+| `ministral-3:8b-Q8_0` · Instruct texte officiel | À vérifier | Qualifié | `ministral8b-qo` |
+| `ministral-3:3b-Q8_0` · texte | À vérifier | À vérifier | Indisponible |
+| `falcon-h1r:7b-Q8_0`, `falcon-h1r:7b-Q4_K_M` | À vérifier | À vérifier | Indisponible |
+| `olala:Q5_K_M`, `olala:Q4_K_M` | À vérifier | À vérifier | Indisponible |
 
-| Model | CPU | XDNA 2 hybrid |
-|---|---|---|
-| **Olala Q8_0 Safe2** | **Qualified** | **Qualified on Krackan** |
-| Olala BF16, Q5_K_M | Unverified | Unverified |
-| Olala Q4_K_M | Unverified | Unverified |
-| Qwen3 1.7B Q8_0 | Unverified | Outside the included plug-in’s scope |
-| Falcon H1R 7B Q8_0, Q4_K_M | Unverified | Outside the included plug-in’s scope |
-| Ministral 3 3B Q8_0 text | Unverified | Outside the included plug-in’s scope |
+Les qualifications s’appliquent aux fichiers GGUF épinglés et aux configurations testées ci-dessus. Ministral 3B est une entrée distincte du 8B. Olala Q4_K_M n’a pas de GGUF officiel à la révision du catalogue. L’import d’un fichier local permet de l’essayer en CPU avec son statut affiché. [Catalogue, sources épinglées et preuves](catalog/gguf-v1.json)
 
-Olala Q4_K_M has no official GGUF at the pinned revision. Other local GGUF files can be tried on CPU, with their compatibility status shown. [Catalog and pinned revisions](catalog/gguf-v1.json)
+### Sélectionner un profil NPU
 
-### Serve Olala and connect an app
+Ajouter `--backend hybrid --npu-profile PROFIL` avec le GGUF correspondant. Safe2 est le profil par défaut lorsque `--backend hybrid` est demandé seul. Le moteur refuse les associations inadmissibles. La génération token par token utilise le CPU, de même que les opérations et lots hors du périmètre de délégation.
 
-Start the native OpenAI-compatible server. It listens on `127.0.0.1` by default. **The built-in web interface is unavailable in v0.1.1-alpha.**
+| Profil | Travail délégué sur les lots éligibles |
+|---|---|
+| `safe2`, `bf16-highest` | Projections d’entrée Mamba fusionnées, de 96 à 512 tokens, avec les images 128, 256 et 512. |
+| `bf16-medium` | Projections d’entrée Mamba fusionnées par lots exacts de 512 tokens. |
+| `bf16-resident` | Projections Wi et Wo et récurrence du mixer pour les lots de 128, 256 ou 512 tokens. La récurrence avance par fenêtres causales de 128. |
+| `qwen3-qo`, `ministral8b-qo` | Projections d’attention Q et O par lots exacts de 512 tokens. |
 
 ```bash
-llama-xdna2 serve --model olala:Q8_0 --backend hybrid --port 8080 --reasoning disabled
+llama-xdna2 run olala:BF16 --backend hybrid --npu-profile bf16-highest
+llama-xdna2 chat qwen3:1.7b-Q8_0 --backend hybrid --npu-profile qwen3-qo
+llama-xdna2 serve --model ministral-3:8b-Q8_0 --backend hybrid --npu-profile ministral8b-qo
 ```
 
-In a second terminal:
+Le seul profil qui requiert des dépendances Python supplémentaires est `bf16-resident`. Installer NumPy 2.5.3 et `ml_dtypes` 0.6.0 dans un environnement utilisateur et donner au besoin le chemin absolu de son interpréteur via `LLAMA_XDNA2_RESIDENT_PYTHON`. Le worker emploie les CPU logiques 0, 1, 2 et 4 selon l’affinité validée sur Krackan. Le premier lot délégué prépare en mémoire les poids Wi et Wo. [Commandes d’installation du profil résident](docs/validation-bf16-resident-v0.1.2-alpha.md#utilisation)
+
+```bash
+python3 -m venv "$HOME/.local/share/llama-xdna2/resident-venv"
+"$HOME/.local/share/llama-xdna2/resident-venv/bin/python" -m pip install --only-binary=:all: numpy==2.5.3 ml_dtypes==0.6.0
+export LLAMA_XDNA2_RESIDENT_PYTHON="$HOME/.local/share/llama-xdna2/resident-venv/bin/python"
+llama-xdna2 run olala:BF16 --backend hybrid --npu-profile bf16-resident
+```
+
+### Servir Olala et connecter une application
+
+Lancer le serveur natif compatible OpenAI. Il écoute sur `127.0.0.1` par défaut. **L’interface Web intégrée est indisponible dans v0.1.2-alpha.**
+
+```bash
+llama-xdna2 serve --model olala:Q8_0 --backend cpu --port 8080 --reasoning disabled
+```
+
+Dans un autre terminal :
 
 ```bash
 curl --fail-with-body --no-buffer http://127.0.0.1:8080/v1/chat/completions \
@@ -98,48 +138,46 @@ curl --fail-with-body --no-buffer http://127.0.0.1:8080/v1/chat/completions \
   -d '{"model":"olala:Q8_0","messages":[{"role":"user","content":"Quelle est la capitale de la France ?"}],"max_tokens":24,"stream":true}'
 ```
 
-In an OpenAI-compatible app on the same machine, select **Chat Completions**, set the base URL to `http://127.0.0.1:8080/v1`, and set the model to `olala:Q8_0`. The local configuration above works without an API key. Discover models with `GET /v1/models`. To continue a conversation, send the previous turns in `messages`. Use `"stream": true` for server-sent events. A request can set its own sampling temperature and generation budget. [Inference interface guide](docs/interface-v0.1.1-alpha.md)
+Dans une application compatible OpenAI sur la même machine, choisir **Chat Completions**, renseigner l’URL de base `http://127.0.0.1:8080/v1` et l’identifiant `olala:Q8_0`. La configuration locale ci-dessus fonctionne sans clé API. La liste des modèles est disponible via `GET /v1/models`. Pour poursuivre une conversation, le client renvoie les messages précédents dans `messages`. `"stream": true` délivre les réponses en SSE. La température et le budget de génération du serveur peuvent être réglés dans chaque requête. [Guide des interfaces](docs/interface-v0.1.1-alpha.md)
 
-### Short benchmark
-
-```bash
-llama-xdna2 bench --model olala:Q8_0 --backend hybrid
-```
-
-`bench` runs one prompt, generating up to 8 tokens by default with a configurable ceiling of 32. It reports prefill and decode throughput. In hybrid mode it checks that an XDNA 2 dispatch was observed. Use the research protocols below for reproducible scientific results.
-
-### Upgrade or uninstall
-
-To update or reinstall, follow the installation instructions with the selected package and its trusted checksum, using the same prefix. The installer activates the new engine after verification and retains the previous generation.
+### Banc court
 
 ```bash
-python3 install-llama-xdna2.py install --archive "$archive" --sha256 "$digest"
+llama-xdna2 bench --model olala:Q8_0 --backend cpu
+llama-xdna2 bench --model olala:BF16 --backend hybrid --npu-profile bf16-medium
 ```
 
-To remove the engine:
+`bench` traite un seul prompt, avec 8 tokens générés par défaut et un plafond configurable de 32. Il affiche les débits de préremplissage et de génération. En hybride, il vérifie qu’un dispatch XDNA 2 a été observé. La seconde commande utilise le lot Krackan. MEDIUM, le mixer résident et les profils Q/O exigent un contexte de 1 024 tokens au minimum pour le banc. Les protocoles du parcours chercheurs documentent les mesures historiques.
+
+### Mettre à jour ou désinstaller
+
+Pour mettre à jour ou réinstaller, reprendre la procédure de vérification et d’installation ci-dessus avec le lot choisi et le même préfixe. L’installateur active le nouveau moteur après vérification et conserve la génération précédente.
+
+Pour retirer le moteur :
 
 ```bash
 python3 install-llama-xdna2.py uninstall
 ```
 
-To use another prefix, add `--prefix "$HOME/opt/llama-xdna2"` to both `install` and `uninstall`. The command will be in `$HOME/opt/llama-xdna2/bin`. The model store stays at `${XDG_DATA_HOME:-$HOME/.local/share}/llama-xdna2/models/`, independent of the installation prefix and binary version.
+Pour changer de préfixe, ajouter par exemple `--prefix "$HOME/opt/llama-xdna2"` à `install` et à `uninstall`. La commande se trouve alors dans `$HOME/opt/llama-xdna2/bin`. Les modèles restent sous `${XDG_DATA_HOME:-$HOME/.local/share}/llama-xdna2/models/`, indépendamment du préfixe et de la version des binaires.
 
-## 2. Developers
+## 2. Développeurs
 
-The source workflow uses the Git repository, the pinned llama.cpp fork, and the pinned compiler SDK. Set up the [build prerequisites](PREREQUISITES.md), then follow the [portable engine report](docs/moteur-portable-v0.1.1-alpha.md) to rebuild the CLI, server, and plug-in against the same GGML build.
+Le parcours source utilise le dépôt Git, le fork de llama.cpp et le SDK de compilation épinglés. Configurer l’environnement depuis les [prérequis de construction](PREREQUISITES.md), puis suivre le [rapport du moteur portable](docs/moteur-portable-v0.1.1-alpha.md) pour reconstruire le CLI, le serveur et le greffon autour du même GGML.
 
 ```bash
-bash scripts/build-portable-safe2.sh .work/rebuild-safe2
+bash scripts/build-portable-safe2.sh .work/rebuild-krackan
+bash scripts/build-portable-generic.sh .work/generic-v0.1.2-alpha build
 ```
 
-The [engine report](docs/moteur-portable-v0.1.1-alpha.md) and [third-party notices](THIRD_PARTY_NOTICES.md) document revisions, scripts, Safe2 artifacts, and redistribution terms. Project code is under the [MIT license](LICENSE).
+Le second script utilise la racine Ubuntu 24.04 locale décrite dans le [rapport CPU générique](docs/validation-cpu-generic-v0.1.2-alpha.md). Les [notices tierces](THIRD_PARTY_NOTICES.md) et les rapports de qualification documentent la redistribution. Le code du projet relève de la [licence MIT](LICENSE).
 
-## 3. Researchers
+## 3. Chercheurs
 
-- [Reproduction protocols and commands](docs/protocoles-experimentaux.md) · [Native benchmark methodology](docs/methodologie-bancs-natifs.md) · [Results and profiles](STATUS.md)
-- [TileControl guide and minimal probe with an oracle](docs/tilecontrol-aie2p.md#english-guide) · [Wi performance budget and measurement boundaries](docs/budget-wi-aie2p.md)
-- [Previous bilingual README, English section](docs/history/README-before-user-guide.md#english) · [v0.1.0-alpha research dossier](docs/v0.1.0-alpha.md) · [Historical Olala/Qwen3 comparison](docs/comparaison-olala-qwen3-krackan.md)
+- [Protocoles et commandes de reproduction](docs/protocoles-experimentaux.md) · [Méthodologie des bancs natifs](docs/methodologie-bancs-natifs.md) · [Résultats et profils](STATUS.md)
+- [Guide TileControl avec mini-exemple et oracle](docs/tilecontrol-aie2p.md) · [Budget scientifique Wi et frontières de mesure](docs/budget-wi-aie2p.md)
+- [Archive du précédent README bilingue](docs/history/README-before-user-guide.md) · [Dossier scientifique v0.1.0-alpha](docs/v0.1.0-alpha.md) · [Comparaison historique Olala/Qwen3](docs/comparaison-olala-qwen3-krackan.md)
 
-The research notes retain the historical tables, plots, and measurements, along with the scope and limits of each protocol.
+Les dossiers de recherche réunissent les tableaux, graphiques et données de mesure historiques, avec les périmètres et limites de chaque protocole.
 
-[Public v0.1.0-alpha README and research results](docs/history/readme-public-v0.1.0-alpha.en.md) · [Throughput plot](docs/krackan-performance.svg) · [Energy efficiency plot](docs/krackan-energy.svg)
+Les chiffres suivants proviennent du moteur de recherche sur Krackan. Sur Olala BF16, FastFlowLM MEDIUM a atteint **383,54 t/s en préremplissage M512**. Le mixer résident 8/24 a atteint **171,73 t/s sur 512 + 32** dans son essai apparié. Les campagnes ont des conditions et métriques propres. Les contrôles fonctionnels des binaires v0.1.2-alpha établissent leur compatibilité et ne produisent aucune nouvelle référence de débit. [Campagne MEDIUM](docs/bfp16-fastflowlm.md#modèle-complet-et-qualité) · [Campagne du mixer 8/24](docs/mamba-resident-projections.md)

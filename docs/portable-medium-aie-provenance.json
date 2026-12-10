@@ -1,0 +1,282 @@
+{
+  "sdk": "0.1.0",
+  "mlir_aie": "e5a3fa14879d2049295e2baff02fcc6a82697e73",
+  "iron": "b7e8ea91eaad163c01fbc93e9253eb66163d4fce",
+  "peano": "4f5df13df8199bc73bd955e0ef9e966303f8f23a",
+  "image": {
+    "file": "mamba-flm-512.xclbin",
+    "sha256": "e52678b29c33bc136ef9aba815bc114a4c51bdf9264eed04d73a0dbf9be26274",
+    "bytes": 225525
+  },
+  "transaction": {
+    "file": "mamba-flm-512.txn",
+    "sha256": "92e757bd1a845bcfa8c22c0e8e2b8992f8a6387431fbe0e4133fd0804dea8cb9",
+    "bytes": 73648,
+    "canonical_llvm_module": {
+      "file": "canonical_7B46B79B54EC9C97.ll",
+      "sha256": "2bba63a990165dc3534d64c6e2c5dc783517ec27a4d6f256d65b79a79211275f",
+      "bytes": 11654
+    }
+  },
+  "pdi": {
+    "file": "main.pdi",
+    "sha256": "287cdd50665006ce52485a83b28da4f7e21a284f5ed3f388e77a2cc688cc3292",
+    "bytes": 219072,
+    "rebuilt_exact": true
+  },
+  "cdos": [
+    {
+      "file": "main_aie_cdo_elfs.bin",
+      "sha256": "70ef68256951de9db9dd85e35a5b5d151486edba7fd52e24833faf16fe50bb2e",
+      "bytes": 178704
+    },
+    {
+      "file": "main_aie_cdo_enable.bin",
+      "sha256": "84aea1e6567e4a98a6d16d5491113a9ba7f024ae29320666885c35fa6e6f8599",
+      "bytes": 664
+    },
+    {
+      "file": "main_aie_cdo_init.bin",
+      "sha256": "ec239782c0a21e554798c208da8505afda17694b28c7d7e874f301afc5233b59",
+      "bytes": 48136
+    }
+  ],
+  "dependencies_verified": {
+    "MLIR-AIE sources and headers": 9,
+    "PCH input": 1,
+    "AIE API": 258,
+    "Peano / LLVM": 671
+  },
+  "kernel_sources": {
+    "activations.h": {
+      "sha256": "654d0cde08c412bec892bdfa996e1b29fdad1c0b7f6bdfd8e8376743f1b45fe8",
+      "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    "aie_arch.h": {
+      "sha256": "2259ce2aa0bd71f404e572a0d9ab807a6f626b9da6a87c54de6c81e6b33b22cf",
+      "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    "aie_kernel_utils.h": {
+      "sha256": "cac0ee555ee276f4525631d9eb68509b44cd613c3f9628a994a5e0a1751f40a0",
+      "license": "MIT"
+    },
+    "fused_mm_tile.cc": {
+      "sha256": "0b0559ab46b55e038f2dfc05b96722ef3ccb3006330f0e5491257858c1ec892b",
+      "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    "mm_fused.h": {
+      "sha256": "3a1577655aad7aa88bf275a722d83d269515dbba20e04bf895cff6a270b4b2b5",
+      "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    "mm_fused_mmul.h": {
+      "sha256": "8672ad097afccda4e7ace95737af9a5ed9c755a1d0d2edcdab0d942fbfa69f61",
+      "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    "zero.h": {
+      "sha256": "e8801c9d25ea957f541a679881a28ce79da05614fcd974265dded4fc00b54a71",
+      "license": "Apache-2.0 WITH LLVM-exception"
+    }
+  },
+  "linked_object": {
+    "file": "40143b456f528bfe_fused_mm_tile.o",
+    "sha256": "50fe4b0493aeba9cec357268e0b3558c7f0a72e46671ea8b71343e0b0b464b3f",
+    "bytes": 9856,
+    "declared_symbol": "40143b456f528bfe_fused_mm_tile",
+    "license": "Apache-2.0 WITH LLVM-exception"
+  },
+  "tiles": [
+    {
+      "file": "elfs_main_core_0_2.elf",
+      "sha256": "d1f8412368fc3a105f6d7b81e4644a611f7251965d53bf2902655d993621964a",
+      "bytes": 9760
+    },
+    {
+      "file": "elfs_main_core_0_3.elf",
+      "sha256": "197c80b9695b2b4ea40b043b7fd3844d403e5aa18e7559eeef6aeceae2c16189",
+      "bytes": 10008
+    },
+    {
+      "file": "elfs_main_core_0_4.elf",
+      "sha256": "0d3407a1fa613d08cefb4af01cc7293e692827538f124683cf7b389838767fe4",
+      "bytes": 10016
+    },
+    {
+      "file": "elfs_main_core_0_5.elf",
+      "sha256": "7293105c3133bcec0aaf90e30e3379e7962c0d63c589cd6b61940e6c892bae51",
+      "bytes": 9760
+    },
+    {
+      "file": "elfs_main_core_1_2.elf",
+      "sha256": "8ac2bc34c1e91c3ccf7644fee86f841b14ce4abf04185011531a1b3e834c88be",
+      "bytes": 10008
+    },
+    {
+      "file": "elfs_main_core_1_3.elf",
+      "sha256": "9bb151aac1ada5d44304d2a9347559c5bf7d6bd5b530ca4594d1813cfccff37f",
+      "bytes": 10264
+    },
+    {
+      "file": "elfs_main_core_1_4.elf",
+      "sha256": "870b26c7e9c173c35c66584ce8ca8121c69e6b90212b1d9640a0cc5d14369006",
+      "bytes": 10268
+    },
+    {
+      "file": "elfs_main_core_1_5.elf",
+      "sha256": "fb66d70750adb31a0a181b51d00dec70fa9d53673fb7fde44aca16774e213438",
+      "bytes": 10016
+    },
+    {
+      "file": "elfs_main_core_2_2.elf",
+      "sha256": "8e6935c9f4bf23d315497633598fd324d83d92fd9ffa2146005dee3a0e91daa0",
+      "bytes": 10008
+    },
+    {
+      "file": "elfs_main_core_2_3.elf",
+      "sha256": "fc397631bdcfdb2d30c4bc59bac9398821d3c3a8f0760a6f1274a51675ad6c9b",
+      "bytes": 10268
+    },
+    {
+      "file": "elfs_main_core_2_4.elf",
+      "sha256": "61049cc44a06dbb28fa62f0a5634dab6ae687d5b056d28d0621c32de7b3f090a",
+      "bytes": 10272
+    },
+    {
+      "file": "elfs_main_core_2_5.elf",
+      "sha256": "d3d9fc3eab18ede26461aaa10644c402045ffe313631dc70ddda20a96c0a5a86",
+      "bytes": 10020
+    },
+    {
+      "file": "elfs_main_core_3_2.elf",
+      "sha256": "3ebc0b52f0d22336f5d71f8f7547bd275dd47f86f8abe9df66a963579cab9780",
+      "bytes": 10008
+    },
+    {
+      "file": "elfs_main_core_3_3.elf",
+      "sha256": "4ea53d3bcf0c0b49fa8a520308253ba4ca47e1d16a93b415922f9df86bdc598c",
+      "bytes": 10268
+    },
+    {
+      "file": "elfs_main_core_3_4.elf",
+      "sha256": "5df595df424fbb887e1635fc68cd55b119c864f268c2b799d34c0ef8076c84f5",
+      "bytes": 10276
+    },
+    {
+      "file": "elfs_main_core_3_5.elf",
+      "sha256": "72746c10d651b89172317bf647c519a934dedc63b9f671d96389e9a21704c6ee",
+      "bytes": 10020
+    },
+    {
+      "file": "elfs_main_core_4_2.elf",
+      "sha256": "5ffb8eb8707835743caa35e3c6e5565ad08021d55020d092121eb04b12f6e555",
+      "bytes": 10008
+    },
+    {
+      "file": "elfs_main_core_4_3.elf",
+      "sha256": "cb910e66e690278f1b0f3638a95985af0d28e397f7839c1c801dd5f8644e1aa2",
+      "bytes": 10268
+    },
+    {
+      "file": "elfs_main_core_4_4.elf",
+      "sha256": "cb55920776f7952ccc3ba9c7e9eb1f894b5607ab7f377b61e4b04044f7983750",
+      "bytes": 10276
+    },
+    {
+      "file": "elfs_main_core_4_5.elf",
+      "sha256": "1e964b2029386ddbfc0ead1b80d9ee9aac490555622498e853c00883f9b5c7c7",
+      "bytes": 10020
+    },
+    {
+      "file": "elfs_main_core_5_2.elf",
+      "sha256": "59903538272a8cfbab6d2681dfe455d73ff6c32746f89c92705650d14efd26f8",
+      "bytes": 10008
+    },
+    {
+      "file": "elfs_main_core_5_3.elf",
+      "sha256": "301456b81ebc21c42e2b23b7f6acea2bc75e36702e4145f12b82310181e5c442",
+      "bytes": 10272
+    },
+    {
+      "file": "elfs_main_core_5_4.elf",
+      "sha256": "166b6ccea6f1c74acf7d7c1ac7142b1fa28c184d1578f91f414ceb9beac414fe",
+      "bytes": 10276
+    },
+    {
+      "file": "elfs_main_core_5_5.elf",
+      "sha256": "b9ef20684885446d869b650f90010292412b1ddda5e201bb1520e610888c401f",
+      "bytes": 10020
+    },
+    {
+      "file": "elfs_main_core_6_2.elf",
+      "sha256": "ff375b0a306341bfac3944ef4a9f15f32eaf5f56ee810961bdcf74911d9e1e63",
+      "bytes": 10012
+    },
+    {
+      "file": "elfs_main_core_6_3.elf",
+      "sha256": "5590bb14b291047c8e78cefcc2173e884dbd5b76488d1f7def463b4e8b4c5d06",
+      "bytes": 10272
+    },
+    {
+      "file": "elfs_main_core_6_4.elf",
+      "sha256": "a52922bbd7ad0bf3b09e3cd3aee5a8ff2c80c10d4121130a0cc99a3c827899cf",
+      "bytes": 10276
+    },
+    {
+      "file": "elfs_main_core_6_5.elf",
+      "sha256": "eba42e27e853a59544dcbfb05a4a83620356ece43aabece540025016f2409e0d",
+      "bytes": 10020
+    },
+    {
+      "file": "elfs_main_core_7_2.elf",
+      "sha256": "92d41dfca8c3ffe88b7a1cb598e6c325321d34424e7f5c5b945b168f3eb4c468",
+      "bytes": 10012
+    },
+    {
+      "file": "elfs_main_core_7_3.elf",
+      "sha256": "2580c0599c8be07b9b1e993849fc677b0a225c8a3f3055bc12b710bdd997adbb",
+      "bytes": 10272
+    },
+    {
+      "file": "elfs_main_core_7_4.elf",
+      "sha256": "6347820a22661918c1f84f33cdc61655ae71b3abb22ab32c39479928d82e14e9",
+      "bytes": 10276
+    },
+    {
+      "file": "elfs_main_core_7_5.elf",
+      "sha256": "21dcc85742b3a10e61933168eac230f0c87a5b4366a5c2f3287f220eda93aa9e",
+      "bytes": 10020
+    }
+  ],
+  "file_symbols": [
+    "LLVMDialectModule",
+    "crt1.cc",
+    "fused_mm_tile.cc"
+  ],
+  "startup": [
+    {
+      "file": "crt0.o",
+      "sha256": "823f8766a617ed97dc3e3d35c27dfee5e3901a4f5456e93ea3926fb22cfdf87c",
+      "bytes": 456,
+      "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    {
+      "file": "crt1.o",
+      "sha256": "102b6c4fe12cce4b1c9f39640423a42abe3bf0122f59298b98d2f5ba778636a5",
+      "bytes": 1228,
+      "license": "Apache-2.0 WITH LLVM-exception"
+    }
+  ],
+  "host_reference_sources": [
+    {
+      "file": "packing.py",
+      "sha256": "3aa014fd4735508a533f1a0d5e46aeb58e25012e39a305aea034f0ca731c60d5",
+      "bytes": 3174,
+      "license": "Apache-2.0"
+    },
+    {
+      "file": "bfp.py",
+      "sha256": "70fc27965a78c62e8aeb1e0df1cf48eb4c4f903df44c7f1c7be8b332f5b643ab",
+      "bytes": 9974,
+      "license": "Apache-2.0 WITH LLVM-exception"
+    }
+  ]
+}

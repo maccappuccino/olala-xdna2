@@ -1,0 +1,17 @@
+--- a/src/models/projection_ipc.hpp
++++ b/src/models/projection_ipc.hpp
+@@ -95,10 +95,13 @@
+     const bool supported = std::getenv("OLALA_XDNA2_NATIVE_ADAPTIVE")
+         ? tokens >= 96 && tokens <= 512
+         : tokens == 128 || tokens == 512;
++    const bool q8 = first->type == GGML_TYPE_Q8_0 && second->type == GGML_TYPE_Q8_0;
++    const bool bf16 = first->type == GGML_TYPE_BF16 && second->type == GGML_TYPE_BF16 &&
++        std::getenv("OLALA_XDNA2_NATIVE_BF16");
+     if (!std::getenv("OLALA_XDNA2_NATIVE_MAMBA_FUSED") || layer >= native_layers() ||
+         !supported || activation->ne[0] != 1536 ||
+         activation->type != GGML_TYPE_F32 || !ggml_is_contiguous(activation) ||
+-        first->type != GGML_TYPE_Q8_0 || second->type != GGML_TYPE_Q8_0 ||
++        (!q8 && !bf16) ||
+         first->ne[0] != 1536 || second->ne[0] != 1536 ||
+         first->ne[1] != 6288 || second->ne[1] != 1056 ||
+         !ggml_is_contiguous(first) || !ggml_is_contiguous(second)) {

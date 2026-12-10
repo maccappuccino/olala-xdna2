@@ -1,0 +1,12 @@
+--- a/ggml/src/ggml-backend-reg.cpp
++++ b/ggml/src/ggml-backend-reg.cpp
+@@ -565,7 +565,8 @@
+ }
+ 
+ void ggml_backend_load_all() {
+-    ggml_backend_load_all_from_path(nullptr);
++    const auto directory = path_str(get_executable_path());
++    ggml_backend_load_all_from_path(directory.c_str());
+ }
+ 
+ void ggml_backend_load_all_from_path(const char * dir_path) {

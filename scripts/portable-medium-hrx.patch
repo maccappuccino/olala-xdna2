@@ -1,0 +1,55 @@
+--- a/native_hrx.cpp
++++ b/native_hrx.cpp
+@@ -1,6 +1,7 @@
+ #include "ggml.h"
+ #include "ggml-cpu.h"
+ #include "decode_state_abi.hpp"
++#include "portable_medium_pack.hpp"
+ #include <hrx/hrx_amdxdna.h>
+ 
+ #include <array>
+@@ -405,8 +406,8 @@
+ 
+     void run(const char * directory, const ggml_tensor * weight, const ggml_tensor * second,
+              const float * activation,
+-             float * destination, size_t tokens, size_t layer) {
+-        const bool fixed_image = second && std::getenv("OLALA_XDNA2_SINGLE_IMAGE");
++             float * destination, size_t tokens, size_t layer, bool packed_medium = false) {
++        const bool fixed_image = second && !packed_medium && std::getenv("OLALA_XDNA2_SINGLE_IMAGE");
+         const size_t capacity = fixed_image ? 512
+             : tokens == 1 ? 1 : tokens <= 128 ? 128 : tokens <= 256 ? 256 : 512;
+         auto & program = programs[capacity == 1 ? 0 : capacity == 128 ? 1 : capacity == 256 ? 2 : 3];
+@@ -423,9 +424,14 @@
+         }
+         auto & stored = weights.at(layer);
+         if (!stored.mapping) {
+-            const size_t bytes = input_size * padded_size * sizeof(ggml_bf16_t);
++            const size_t bytes = packed_medium ? olala_medium::packed_bytes
++                : input_size * padded_size * sizeof(ggml_bf16_t);
+             stored.allocate(runtime.stream, bytes);
+-            if (weight->type == GGML_TYPE_BF16 && output_size == padded_size) {
++            if (packed_medium) {
++                olala_medium::pack(static_cast<const ggml_bf16_t *>(weight->data),
++                    static_cast<const ggml_bf16_t *>(second->data),
++                    static_cast<std::uint8_t *>(stored.mapping));
++            } else if (weight->type == GGML_TYPE_BF16 && output_size == padded_size) {
+                 std::memcpy(stored.mapping, weight->data, bytes);
+             } else {
+                 auto * target = static_cast<ggml_bf16_t *>(stored.mapping);
+@@ -572,6 +578,16 @@
+             }
+             throw std::runtime_error("unsupported attention projection tensor");
+         }
++        if (std::getenv("OLALA_XDNA2_NATIVE_FLM_MEDIUM")) {
++            if (!second || tokens != 512 || weight->type != GGML_TYPE_BF16 || second->type != GGML_TYPE_BF16 ||
++                weight->ne[0] != 1536 || second->ne[0] != 1536 || weight->ne[1] != 6288 || second->ne[1] != 1056 ||
++                !ggml_is_contiguous(weight) || !ggml_is_contiguous(second)) {
++                throw std::runtime_error("unsupported FastFlowLM MEDIUM projection");
++            }
++            static Projection medium(runtime, "mamba-flm", 1536, 7344, 7680);
++            medium.run(directory, weight, second, activation, destination, tokens, layer, true);
++            return 0;
++        }
+         static Projection latent(runtime, "latent", 384, 1536, 1536);
+         static Projection mamba_static(runtime, "mamba-static", 1536, 6288, 6400);
+         static Projection mamba_dynamic(runtime, "mamba-dynamic", 1536, 1056, 1152);

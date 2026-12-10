@@ -1,0 +1,39 @@
+--- a/src/models/olala.cpp
++++ b/src/models/olala.cpp
+@@ -1,4 +1,5 @@
+ #include "projection_ipc.hpp"
++#include "mamba_live_hook.hpp"
+ #include "models.h"
+ #include "llama-memory-recurrent.h"
+ #include "llama-kv-cache.h"
+@@ -3018,6 +3019,30 @@
+     // the intermediate tensors carry bf16 precision and lose ~0.5 dB on q/k.
+     if (cur->type != GGML_TYPE_F32) {
+         cur = ggml_cont(ctx, ggml_cast(ctx, cur, GGML_TYPE_F32));
++    }
++
++    // The local worker receives a complete recurrent snapshot. Other shapes
++    // use GGML and see the same destination cache row after an M128 handoff.
++    if (state_inplace && olala_layer_cpu && !olala_env_on("OLALA_CPU_CUSTOM_M") &&
++        olala_mamba_live::eligible_tokens(n_tokens) && ubatch.n_seqs == 1 &&
++        ubatch.n_seq_tokens == n_tokens &&
++        H_ssm == 48 && D_v == 64 && D_qk == 128 && R == 4 && G == 1 && angles_d == 32 &&
++        hparams.n_embd_s() == olala_mamba_live::state_count &&
++        ssm_states_all->type == GGML_TYPE_F32 && cur->type == GGML_TYPE_F32 &&
++        cur->ne[0] == olala_mamba_live::width && ggml_is_contiguous(cur) &&
++        layer.ssm_in->type == GGML_TYPE_BF16 && layer.ssm_in_dyn->type == GGML_TYPE_BF16 &&
++        layer.wo->type == GGML_TYPE_BF16 && olala_mamba_live::eligible_layer(il)) {
++        const auto kv_head = mctx_recr->get_head();
++        auto * state_dst = ggml_view_2d(ctx, ssm_states_all, hparams.n_embd_s(), 1,
++                ssm_states_all->nb[1], kv_head * ssm_states_all->nb[1]);
++        ggml_tensor * inputs[] = { cur, rs_states, rs_ids, state_dst, gctx.build_inp_pos() };
++        const bool local_wait = olala_mamba_live::local_wait_enabled();
++        auto * result = ggml_custom_4d(ctx, GGML_TYPE_F32, olala_mamba_live::width, n_tokens, 1, 1,
++                inputs, 5, local_wait ? olala_mamba_live::evaluate_local : olala_mamba_live::evaluate,
++                local_wait ? GGML_N_TASKS_MAX : 1,
++                reinterpret_cast<void *>(static_cast<std::uintptr_t>(il)));
++        ggml_set_name(result, "m_live_mixer");
++        return result;
+     }
+ 
+     // Decide the recurrence path up-front (also gates whether the static

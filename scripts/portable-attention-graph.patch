@@ -1,0 +1,32 @@
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -1,3 +1,4 @@
++#include "models/projection_ipc.hpp"
+ #include "llama-graph.h"
+ 
+ #include "llama-impl.h"
+@@ -1533,6 +1534,24 @@
+           ggml_tensor * w,
+           ggml_tensor * cur,
+           ggml_tensor * w_s) const {
++    const char * model = std::getenv("OLALA_XDNA2_ATTN_PREFILL");
++    if (model && w->type == GGML_TYPE_Q8_0 && cur->type == GGML_TYPE_F32 && ggml_nrows(cur) == 512 &&
++        cur->ne[0] == w->ne[0] && ggml_is_contiguous(w) && ggml_is_contiguous(cur) && !w_s && loras->empty()) {
++        int layer = -1;
++        int offset = 0;
++        if (std::sscanf(w->name, "blk.%d.%n", &layer, &offset) == 1 && layer >= 0 && offset > 0) {
++            const char * kind = w->name + offset;
++            const bool qo = std::strcmp(kind, "attn_q.weight") == 0 ||
++                            std::strcmp(kind, "attn_output.weight") == 0;
++            const bool qwen = std::strcmp(model, "qwen3") == 0 && layer < 28 &&
++                w->ne[0] == 2048 && w->ne[1] == 2048;
++            const bool ministral = std::strcmp(model, "ministral") == 0 && layer < 34 &&
++                w->ne[0] == 4096 && w->ne[1] == 4096;
++            if (qo && (qwen || ministral)) {
++                return olala_xdna2::native_node(ctx0, w, cur, layer);
++            }
++        }
++    }
+     ggml_tensor * res = ggml_mul_mat(ctx0, w, cur);
+ 
+     if (prec_policy) {

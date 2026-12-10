@@ -1,0 +1,624 @@
+{
+  "sdk": "0.1.0",
+  "mlir_aie": "e5a3fa14879d2049295e2baff02fcc6a82697e73",
+  "peano": "4f5df13df8199bc73bd955e0ef9e966303f8f23a",
+  "files": [
+    {
+      "name": "resident.xclbin",
+      "sha256": "7210549a12a1164aff00ba2c36e8cea9a6c360acbe53b908709f6e51e87fdfc6",
+      "bytes": 272309
+    },
+    {
+      "name": "wi.txn",
+      "sha256": "40686291a68dab401359fd16b4601085e5bae9cf33a5bcdd3acc2950fde943f3",
+      "bytes": 100392
+    },
+    {
+      "name": "rec.txn",
+      "sha256": "6044e5d199d6790e9034ebf545d6f637ae30b1246e870717bbff36de0b3fde2b",
+      "bytes": 23404
+    },
+    {
+      "name": "wo.txn",
+      "sha256": "b4f97db07d3245001af79ec85cfe8cb3b50d41bada2626001fef3543735fd73e",
+      "bytes": 20728
+    },
+    {
+      "name": "wi256.txn",
+      "sha256": "c305705f175f0c0f0dbd981eb00c1c6bd4da8ef1820dc8c3ce28a286fad626b5",
+      "bytes": 100392
+    },
+    {
+      "name": "wo256.txn",
+      "sha256": "86e02e74ea2a15da2d27a617c126651d99f9e75fe132ec463986e16136bd46f9",
+      "bytes": 20728
+    },
+    {
+      "name": "wi512.txn",
+      "sha256": "485303cdda39e32081dc8a0fd9ff05459a994409e193cdcde0b0eb945431ae77",
+      "bytes": 100392
+    },
+    {
+      "name": "wo512.txn",
+      "sha256": "1961fc86ecdca5f17e8588a1cb11b78232cc39de7023e982738fef334c7d663e",
+      "bytes": 20728
+    }
+  ],
+  "pdi": {
+    "name": "main.pdi",
+    "sha256": "64a98a278dd02224a5addb85817e769d0a15306f175dd9e82cc512aac344f2b3",
+    "bytes": 265856,
+    "rebuilt_exact": true
+  },
+  "cdos": [
+    {
+      "name": "main_aie_cdo_elfs.bin",
+      "sha256": "a8b2411364b2192a1c2c43ce855c18cdc22f46ee67a261834ba3b502250169c7",
+      "bytes": 235008
+    },
+    {
+      "name": "main_aie_cdo_enable.bin",
+      "sha256": "a5a196797e8f23127cbfa122d7e59b15c7f03605aa251a2869e32367e0152924",
+      "bytes": 564
+    },
+    {
+      "name": "main_aie_cdo_init.bin",
+      "sha256": "895ffe287d0a762a6113842e9fd50fb8cc8c6179d1364199a003aa7da74f07cb",
+      "bytes": 37528
+    }
+  ],
+  "dependencies_verified": 959,
+  "compiler_rt": {
+    "name": "libclang_rt.builtins.a",
+    "sha256": "b6d398f360d7a0af5814c77f8d86d36f298ba9cfdfafdc0efe45e63c101d334e",
+    "bytes": 94810,
+    "members": {
+      "comparesf2.c": "b7fc012454ab73b7f7157f21cd69b04885cc23a89c2721795de85a7c808d85e0",
+      "muldi3.c": "7690f60da60a492819eb7542dbf09af4ec4f5b4df6d9f80a81395296592659b4",
+      "mulsf3.c": "28e62a74891d8453e75f9bf5b2024f9fafb3b0947ab863ac7a3294a198ded81d"
+    },
+    "license": "Apache-2.0 WITH LLVM-exception"
+  },
+  "archived_source_used_for_changed_checkout_files": [
+    "mamba_block_correlation.cc",
+    "mamba_packed_carry.cc",
+    "mamba_prepare_qk.cc"
+  ],
+  "project_sources_sha256": {
+    "mamba_resident_parameters.cc": "c53e0aef300a29551166898be0164575f6fdf8597ab6d8cc5f9e1a32b173ac98",
+    "mamba_packed_carry.cc": "e9b6198bb3c82476be1205582163dcb42b4524c2a4b19341524d78d3a3329f53",
+    "mamba_prepare_qk.cc": "613079eb23bd77d4315ba1a99e4be9d30ac926315493f4394ea4c273e36f1ca9",
+    "mamba_block_correlation.cc": "be63cedb720d043c3ecfd1fd4ede490f5708e69a1748bd8b8c3ab43a463029b3"
+  },
+  "objects": [
+    {
+      "name": "mamba_stream_state.o",
+      "sha256": "65e49de8c97e6a0a37885f0a215cd98219b9f062af1660be865619ecea62068f",
+      "bytes": 1120,
+      "source": "mamba_block_correlation.cc",
+      "symbols": [
+        "mamba_stream_state"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "mamba_prepare_qk.o",
+      "sha256": "f5ae9e7955262bc16699ce731b692066b3a1ace8248da9bcdb514a2a30a822f6",
+      "bytes": 6644,
+      "source": "mamba_prepare_qk.cc",
+      "symbols": [
+        "mamba_prepare_qk"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "mamba_load_state_chunk.o",
+      "sha256": "89755c8d116c59665b29e49420ea451df698f5d09cfd24cabe83e1e114b55642",
+      "bytes": 1152,
+      "source": "mamba_packed_carry.cc",
+      "symbols": [
+        "mamba_load_state_chunk"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "mamba_share_rms.o",
+      "sha256": "cbf78731b1cec2ce6757378871cb98e9489d8560a6bb834c9d83eeff281c62ac",
+      "bytes": 2096,
+      "source": "mamba_prepare_qk.cc",
+      "symbols": [
+        "mamba_share_rms"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "mamba_split_qk.o",
+      "sha256": "cf2da599c620ef54e5957da655fbea2b17adc9c929897c1b03d3073372c9d2ee",
+      "bytes": 10816,
+      "source": "mamba_block_correlation.cc",
+      "symbols": [
+        "mamba_split_qk"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "mamba_copy_parameters.o",
+      "sha256": "8d59e2afff13cc7a8a83bad67db98ade7a9a6bac88b1965c72d0d927ab9b3ebd",
+      "bytes": 1160,
+      "source": "mamba_resident_parameters.cc",
+      "symbols": [
+        "mamba_copy_parameters"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "d963e101b8b1b3f8_fused_mm_tile.o",
+      "sha256": "2ee6dbd1b6baf95bfdecc672a3257f0680bf33781e662fc205efcb343042367a",
+      "bytes": 9648,
+      "source": "fused_mm_tile.cc",
+      "symbols": [
+        "d963e101b8b1b3f8_fused_mm_tile"
+      ],
+      "license": "Apache-2.0 WITH LLVM-exception"
+    },
+    {
+      "name": "mamba_unpack_qk_carry.o",
+      "sha256": "0d51a9dc8dc6e9de3c8f9b178979d19addea42214766b81c772586962bdb3635",
+      "bytes": 1384,
+      "source": "mamba_packed_carry.cc",
+      "symbols": [
+        "mamba_unpack_qk_carry"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "mamba_pack_qk_carry.o",
+      "sha256": "b94a2dd8dadf499f2e91e29921b38490601ab5a6baa66524a2f927d1b863c621",
+      "bytes": 1584,
+      "source": "mamba_packed_carry.cc",
+      "symbols": [
+        "mamba_pack_qk_carry"
+      ],
+      "license": "MIT"
+    }
+  ],
+  "tiles": [
+    {
+      "name": "elfs_main_core_0_2.elf",
+      "sha256": "c2c1adc3f3a49c24bb1aaa12e4cdca25daeb6a523f9a09575e6aab62b0f11b22",
+      "bytes": 8952,
+      "objects": [
+        "d963e101b8b1b3f8_fused_mm_tile.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "fused_mm_tile.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_0_3.elf",
+      "sha256": "123ac50dbfdaeb0cb192ba43da1d11ac3e2337797b7e59cdbf45c958438b8911",
+      "bytes": 9200,
+      "objects": [
+        "d963e101b8b1b3f8_fused_mm_tile.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "fused_mm_tile.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_0_4.elf",
+      "sha256": "9f8602a0b6acc337f9e75108f444c0d0d9418fa82ad8f018ceae6045339f4df1",
+      "bytes": 9204,
+      "objects": [
+        "d963e101b8b1b3f8_fused_mm_tile.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "fused_mm_tile.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_0_5.elf",
+      "sha256": "cb9c86ede01e3273c171be26724390d5e5cd943a623a04b701b791a5deac4610",
+      "bytes": 8956,
+      "objects": [
+        "d963e101b8b1b3f8_fused_mm_tile.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "fused_mm_tile.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_1_2.elf",
+      "sha256": "7d55526cd6a369a30d29143f7ece4857482fc8596b318b8b59d92817afacfbfd",
+      "bytes": 9200,
+      "objects": [
+        "d963e101b8b1b3f8_fused_mm_tile.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "fused_mm_tile.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_1_3.elf",
+      "sha256": "fffb8a31ff56d7735b6b59b6d1710260e1378b71b0e65f4058ddec9d9405ad22",
+      "bytes": 9452,
+      "objects": [
+        "d963e101b8b1b3f8_fused_mm_tile.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "fused_mm_tile.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_1_4.elf",
+      "sha256": "dd9051a2c1dbe133e102121f61cf8ffaa32fafedcb49a959fcb246c98cb77293",
+      "bytes": 9452,
+      "objects": [
+        "d963e101b8b1b3f8_fused_mm_tile.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "fused_mm_tile.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_1_5.elf",
+      "sha256": "1b4b60bb2012981c2de3fba02007f58ecf69fabb57a951c328d0b1f716970ae9",
+      "bytes": 9208,
+      "objects": [
+        "d963e101b8b1b3f8_fused_mm_tile.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "fused_mm_tile.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_2_2.elf",
+      "sha256": "0ff76adf8cae50d2fe60a2833a5bfa6cf49e3dcba805b8f0d5cc0c74f7dba4bf",
+      "bytes": 14284,
+      "objects": [
+        "mamba_copy_parameters.o",
+        "mamba_pack_qk_carry.o",
+        "mamba_prepare_qk.o",
+        "mamba_unpack_qk_carry.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "comparesf2.c",
+        "crt1.cc",
+        "mamba_packed_carry.cc",
+        "mamba_prepare_qk.cc",
+        "mamba_resident_parameters.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_2_3.elf",
+      "sha256": "c5309ed54ba1b1768ef12cdbfc5589bca2004b26c461c71a28b3def4b466d7fa",
+      "bytes": 17020,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_2_4.elf",
+      "sha256": "7e88da4124eda3de1e6b26f36b56e4ba5d611f0357e1ffca865b65579d928243",
+      "bytes": 16804,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_3_2.elf",
+      "sha256": "abaf0855eb64b80bdf4010677f39df3ba6370b12302cb87b2432f4091ae978db",
+      "bytes": 14252,
+      "objects": [
+        "mamba_copy_parameters.o",
+        "mamba_pack_qk_carry.o",
+        "mamba_prepare_qk.o",
+        "mamba_unpack_qk_carry.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "comparesf2.c",
+        "crt1.cc",
+        "mamba_packed_carry.cc",
+        "mamba_prepare_qk.cc",
+        "mamba_resident_parameters.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_3_3.elf",
+      "sha256": "2d0ad1f4a6bb4c8c3cf8681962f70269f625c584eeb880a1caa3cc984b5654bc",
+      "bytes": 16920,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_3_4.elf",
+      "sha256": "46cd12ba44fed51412f97b38e44209b3bb5b6f0bd5bb2181ae7c14c23ac4a5a7",
+      "bytes": 16792,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_3_5.elf",
+      "sha256": "df9fda4b30a82cd3853e635247703e0ccc85740a381bdfe9d2d214e15e3700aa",
+      "bytes": 4816,
+      "objects": [
+        "mamba_share_rms.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_prepare_qk.cc",
+        "muldi3.c",
+        "mulsf3.c"
+      ]
+    },
+    {
+      "name": "elfs_main_core_4_2.elf",
+      "sha256": "ae31bc3480130a448e09dda71914f8da72de9ffcbcecb3a9d043ed9d72166176",
+      "bytes": 14256,
+      "objects": [
+        "mamba_copy_parameters.o",
+        "mamba_pack_qk_carry.o",
+        "mamba_prepare_qk.o",
+        "mamba_unpack_qk_carry.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "comparesf2.c",
+        "crt1.cc",
+        "mamba_packed_carry.cc",
+        "mamba_prepare_qk.cc",
+        "mamba_resident_parameters.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_4_3.elf",
+      "sha256": "ceb7438771eca6deeefd93700c8af64279c9f0e2548d5e9564f2fb8490cbf248",
+      "bytes": 16924,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_4_4.elf",
+      "sha256": "7c86947ad0cb6e0ddd9e42a55fd6a568a818dbc04ea241ae332f33174e8ec50c",
+      "bytes": 16704,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_5_2.elf",
+      "sha256": "5ff560ed570d5f653e5714d79e40027c71e699b4b35b45d7adecdefe04b493ef",
+      "bytes": 14260,
+      "objects": [
+        "mamba_copy_parameters.o",
+        "mamba_pack_qk_carry.o",
+        "mamba_prepare_qk.o",
+        "mamba_unpack_qk_carry.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "comparesf2.c",
+        "crt1.cc",
+        "mamba_packed_carry.cc",
+        "mamba_prepare_qk.cc",
+        "mamba_resident_parameters.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_5_3.elf",
+      "sha256": "2d526880b99bdc4b4fccdfd35f670152f5cab7e6a03296da75634e761a08c24b",
+      "bytes": 16928,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_5_4.elf",
+      "sha256": "07426c6cf994faeb7c13d80979bfa797feada6e771fa77d02f9db65ae7d62369",
+      "bytes": 16704,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_6_2.elf",
+      "sha256": "c5b78fb5c064752aec977c2a953c3a9376aa94e153eca66afc7c13e09180bef6",
+      "bytes": 14260,
+      "objects": [
+        "mamba_copy_parameters.o",
+        "mamba_pack_qk_carry.o",
+        "mamba_prepare_qk.o",
+        "mamba_unpack_qk_carry.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "comparesf2.c",
+        "crt1.cc",
+        "mamba_packed_carry.cc",
+        "mamba_prepare_qk.cc",
+        "mamba_resident_parameters.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_6_3.elf",
+      "sha256": "6087524a4653be79f91a94ca919bc00c754bb90aa408966b450eb4df5c980a76",
+      "bytes": 16928,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_6_4.elf",
+      "sha256": "6b516135bcff9af0c9f0bf9e94df09dba0e75d56641eafc82f1abe8330e5af83",
+      "bytes": 16704,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_7_2.elf",
+      "sha256": "f0bc8323d43ec52d68f84291718376ee048d880ab41d8520f56e4e0911c1d46a",
+      "bytes": 14260,
+      "objects": [
+        "mamba_copy_parameters.o",
+        "mamba_pack_qk_carry.o",
+        "mamba_prepare_qk.o",
+        "mamba_unpack_qk_carry.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "comparesf2.c",
+        "crt1.cc",
+        "mamba_packed_carry.cc",
+        "mamba_prepare_qk.cc",
+        "mamba_resident_parameters.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_7_3.elf",
+      "sha256": "887b4d124791f2729ce738f17778fb3abfd196424032de3d2e4ef203eb22b33f",
+      "bytes": 16928,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    },
+    {
+      "name": "elfs_main_core_7_4.elf",
+      "sha256": "13f3a478e1c5b2eb592f09e574fbd014b4b1a07b17e6f43bf7b3bdd9ce35ef24",
+      "bytes": 16704,
+      "objects": [
+        "mamba_load_state_chunk.o",
+        "mamba_split_qk.o",
+        "mamba_stream_state.o"
+      ],
+      "source_symbols": [
+        "LLVMDialectModule",
+        "crt1.cc",
+        "mamba_block_correlation.cc",
+        "mamba_packed_carry.cc"
+      ]
+    }
+  ],
+  "startup": [
+    {
+      "name": "crt0.o",
+      "sha256": "823f8766a617ed97dc3e3d35c27dfee5e3901a4f5456e93ea3926fb22cfdf87c",
+      "bytes": 456
+    },
+    {
+      "name": "crt1.o",
+      "sha256": "102b6c4fe12cce4b1c9f39640423a42abe3bf0122f59298b98d2f5ba778636a5",
+      "bytes": 1228
+    }
+  ]
+}

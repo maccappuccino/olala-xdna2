@@ -1,0 +1,23 @@
+--- a/src/models/projection_ipc.hpp
++++ b/src/models/projection_ipc.hpp
+@@ -92,8 +92,9 @@
+ inline ggml_tensor * mamba_joint(ggml_context * ctx, ggml_tensor * first, ggml_tensor * second,
+                                 ggml_tensor * activation, int layer) {
+     const auto tokens = ggml_nrows(activation);
+-    const bool supported = std::getenv("OLALA_XDNA2_NATIVE_ADAPTIVE")
+-        ? tokens >= 96 && tokens <= 512
++    const bool medium = std::getenv("OLALA_XDNA2_NATIVE_FLM_MEDIUM") != nullptr;
++    const bool supported = medium ? tokens == 512
++        : std::getenv("OLALA_XDNA2_NATIVE_ADAPTIVE") ? tokens >= 96 && tokens <= 512
+         : tokens == 128 || tokens == 512;
+     const bool q8 = first->type == GGML_TYPE_Q8_0 && second->type == GGML_TYPE_Q8_0;
+     const bool bf16 = first->type == GGML_TYPE_BF16 && second->type == GGML_TYPE_BF16 &&
+@@ -101,7 +102,7 @@
+     if (!std::getenv("OLALA_XDNA2_NATIVE_MAMBA_FUSED") || layer >= native_layers() ||
+         !supported || activation->ne[0] != 1536 ||
+         activation->type != GGML_TYPE_F32 || !ggml_is_contiguous(activation) ||
+-        (!q8 && !bf16) ||
++        (!bf16 && (medium || !q8)) ||
+         first->ne[0] != 1536 || second->ne[0] != 1536 ||
+         first->ne[1] != 6288 || second->ne[1] != 1056 ||
+         !ggml_is_contiguous(first) || !ggml_is_contiguous(second)) {

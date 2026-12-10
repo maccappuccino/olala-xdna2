@@ -6,14 +6,18 @@ job=$(realpath -m -- "${1:?supply a package output directory under .work}")
 [[ $job == "$root/.work/"* ]] || { printf 'Output must be under .work\n' >&2; exit 2; }
 mode=${2:---models}
 [[ $# -le 2 && ( $mode == --models || $mode == --ui ) ]] || exit 2
-name=olala-xdna2-0.1.1-alpha-linux-x86_64-krackan
-source="$root/.work/portable-0.1.1-alpha/$name"
+version=v0.1.2-alpha
+name=olala-xdna2-${version#v}-linux-x86_64-krackan
+build="$root/.work/portable-${version#v}-resident"
+source="$build/$name"
 mkdir -p "$job"
 stage=$(mktemp -d "$job/.stage.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 
 (cd "$source" && sha256sum --strict -c SHA256SUMS)
 cp -a "$source" "$stage/$name"
+install -m 644 "$root/docs/portable-safe2-readme.txt" "$stage/$name/README.txt"
+bash "$root/scripts/stage-portable-resident.sh" "$stage/$name" "$build"
 share="$stage/$name/share/llama-xdna2"
 mkdir "$share"
 install -m 644 "$root/scripts/"llama_xdna2_{models,gguf}.py "$share/"
@@ -25,9 +29,9 @@ if [[ $mode == --ui ]]; then
 fi
 (
     cd "$stage/$name"
-    sha256sum share/llama-xdna2/* >> SHA256SUMS
+    find bin lib share README.txt -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
 )
-archive=llama-xdna2-v0.1.1-alpha-$variant-linux-x86_64-krackan.tar.gz
+archive=llama-xdna2-$version-$variant-linux-x86_64-krackan.tar.gz
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$stage" -cf - "$name" |
     gzip -n > "$stage/$archive"
 (cd "$stage" && sha256sum "$archive" > SHA256SUMS)

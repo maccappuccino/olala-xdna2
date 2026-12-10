@@ -1,0 +1,18 @@
+Olala BF16 resident 8/24 M512
+
+The resident device image contains Olala recurrence objects, copyright Olala
+XDNA2 contributors, MIT (olala-xdna2-LICENSE), and a GEMM compiled from the
+MLIR-AIE fused_mm_tile.cc source. The GEMM, Python HRX host runtime and BFP
+codec are copyright Advanced Micro Devices, Inc. The GEMM and codec use
+Apache-2.0 with the LLVM exception (iron-tools-LICENSE). The host runtime
+files retain their SPDX identifiers for Apache-2.0 or Apache-2.0 with the
+LLVM exception. Peano startup and compiler-rt contributions
+are covered by llvm-LICENSE.txt. See medium-NOTICES.txt for the MIT notice of
+aie_kernel_utils.h, and the included AIE API and AIE runtime license texts.
+
+The packing helper is copyright Advanced Micro Devices, Inc., Apache-2.0
+(IRON-LICENSE). The GGUF reader files are from the pinned llama.cpp source,
+MIT (llama-cpp-LICENSE). The packaged worker and supervisor are Olala code
+covered by olala-xdna2-LICENSE.
+
+NumPy and ml_dtypes are installed separately for this optional profile.

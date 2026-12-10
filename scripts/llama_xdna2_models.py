@@ -45,7 +45,7 @@ def read_catalog(path, trusted):
     manifest = json.loads(path.read_text())
     if not isinstance(manifest, dict) or manifest.get("schema") != 1 or not isinstance(manifest.get("models"), list):
         raise ModelError(f"unsupported catalog format: {path}")
-    if trusted and manifest.get("engine") != "v0.1.1-alpha":
+    if trusted and manifest.get("engine") != "v0.1.2-alpha":
         raise ModelError("catalog compatibility applies to a different engine release")
     entries = {}
     for entry in manifest["models"]:
@@ -286,7 +286,7 @@ def download(entry, part):
     offset = regular_size(part) if part.exists() else 0
     if offset < total:
         space(part.parent, total - offset)
-        headers = {"Accept-Encoding": "identity", "User-Agent": "llama-xdna2/v0.1.1-alpha"}
+        headers = {"Accept-Encoding": "identity", "User-Agent": "llama-xdna2/v0.1.2-alpha"}
         if offset:
             headers["Range"] = f"bytes={offset}-"
         request = urllib.request.Request(entry["url"], headers=headers)
